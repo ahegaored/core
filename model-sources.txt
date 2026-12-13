@@ -1,0 +1,15 @@
+# Relative path under /workspace/models | source URL without credentials | source type
+diffusion_models/ahegao_red_t2i_unet.safetensors|https://huggingface.co/Comfy-Org/Krea-2/resolve/main/diffusion_models/krea2_turbo_int8_convrot.safetensors|provider_1
+loras/ahegao_red_t2i_lora_1.safetensors|https://civitai.red/api/download/models/3070702?fileId=2949534|provider_2
+loras/ahegao_red_t2i_lora_2.safetensors|https://civitai.red/api/download/models/3084537?fileId=2963911|provider_2
+loras/ahegao_red_t2i_lora_3.safetensors|https://civitai.red/api/download/models/3075850?fileId=2954934|provider_2
+loras/ahegao_red_t2i_lora_4.safetensors|https://civitai.red/api/download/models/3107521?fileId=2987468|provider_2
+loras/ahegao_red_i2i_lora_1.safetensors|https://huggingface.co/conradlocke/krea2-identity-edit/resolve/main/krea2_identity_edit_v1_2.safetensors|provider_1
+text_encoders/ahegao_red_t2i_text_encoder.safetensors|https://huggingface.co/ahmed22xa/Huihui-Qwen3-VL-4B-Instruct-abliterated-comfy/resolve/main/Huihui-Qwen3-VL-4B-Instruct-abliterated-fp8_scaled.safetensors|provider_1
+vae/ahegao_red_t2i_vae.safetensors|https://huggingface.co/Comfy-Org/Krea-2/resolve/main/vae/qwen_image_vae.safetensors|provider_1
+diffusion_models/ahegao_red_i2v_unet.safetensors|https://huggingface.co/WarmBloodAban/Minimax-h3_Singularity/resolve/main/Minimax-h3_Singularity_ref2va_Pruned_v1.3_int8.safetensors|provider_1
+text_encoders/ahegao_red_i2v_text_encoder.safetensors|https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors|provider_1
+vae/ahegao_red_i2v_vae.safetensors|https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_video_vae_int8_convrot.safetensors|provider_1
+vae/ahegao_red_i2v_audio_vae.safetensors|https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_audio_vae_fp32.safetensors|provider_1
+loras/ahegao_red_i2v_lora_1.safetensors|https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/loras/minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors|provider_1
+loras/ahegao_red_i2v_lora_2.safetensors|https://civitai.red/api/download/models/3266628?fileId=3150341|provider_2

@@ -1,0 +1,1167 @@
+{
+  "id": "1ab2f235-a071-4c60-94b9-37aa1df95c21",
+  "revision": 0,
+  "last_node_id": 115,
+  "last_link_id": 53,
+  "nodes": [
+    {
+      "id": "8543ede5",
+      "type": "f5d7b027-4209-454b-b93a-f62d187bb6e2",
+      "pos": [
+        530,
+        140
+      ],
+      "size": [
+        247.265625,
+        442
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [
+        {
+          "label": "prompt",
+          "name": "text",
+          "type": "STRING",
+          "widget": {
+            "name": "text"
+          },
+          "link": null
+        },
+        {
+          "label": "aspect ratio",
+          "name": "aspect_ratio",
+          "type": "COMBO",
+          "widget": {
+            "name": "aspect_ratio"
+          },
+          "link": null
+        },
+        {
+          "label": "loras",
+          "name": "loras",
+          "shape": 7,
+          "type": "LORA_STACK",
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "label": "IMAGE",
+          "name": "OUTPUT0",
+          "type": "IMAGE",
+          "links": [
+            25
+          ]
+        }
+      ],
+      "properties": {
+        "proxyWidgets": [],
+        "previewExposures": [
+          {
+            "name": "$$canvas-image-preview",
+            "sourceNodeId": "11",
+            "sourcePreviewName": "$$canvas-image-preview"
+          }
+        ]
+      },
+      "widgets_values": [
+        "== style ==\nStylized 3D action-adventure game artwork with exaggerated shapes, sculpted geometry, hand-painted textures, and simplified material shading.\n\n== character ==\n24-year-old game heroine with tan skin, angular facial features, expressive brown eyes, and chunky sculpted brown-to-caramel hair. Bold silhouette and a confident expression.\n\n== outfit ==\nFitted opaque off-white scoop-neck tank top, dark shorts, rugged boots, stud earrings, and a gold bracelet.\n\n== pose ==\nStanding casually, applying pink lip gloss with a small wand in one hand while holding a compact mirror in the other. Lips slightly parted, gaze focused on her reflection.\n\n== environment ==\nAn overgrown fortress courtyard at night, with cracked stone paving, ruined arches, creeping vines, and drifting mist. Cool moonlight and flickering torches create deep shadows and sharp highlights.\n\n== framing ==\nMedium three-quarter shot, eye-level virtual camera, composed as an in-game character showcase.",
+        "9:16 (Portrait Widescreen)",
+        2,
+        465945773740152
+      ],
+      "widgets_values_named": {
+        "text": "== style ==\nStylized 3D action-adventure game artwork with exaggerated shapes, sculpted geometry, hand-painted textures, and simplified material shading.\n\n== character ==\n24-year-old game heroine with tan skin, angular facial features, expressive brown eyes, and chunky sculpted brown-to-caramel hair. Bold silhouette and a confident expression.\n\n== outfit ==\nFitted opaque off-white scoop-neck tank top, dark shorts, rugged boots, stud earrings, and a gold bracelet.\n\n== pose ==\nStanding casually, applying pink lip gloss with a small wand in one hand while holding a compact mirror in the other. Lips slightly parted, gaze focused on her reflection.\n\n== environment ==\nAn overgrown fortress courtyard at night, with cracked stone paving, ruined arches, creeping vines, and drifting mist. Cool moonlight and flickering torches create deep shadows and sharp highlights.\n\n== framing ==\nMedium three-quarter shot, eye-level virtual camera, composed as an in-game character showcase.",
+        "aspect_ratio": "9:16 (Portrait Widescreen)",
+        "megapixels": 2,
+        "seed": 465945773740152
+      },
+      "color": "#323",
+      "bgcolor": "#535"
+    },
+    {
+      "id": 101,
+      "type": "PreviewImage",
+      "pos": [
+        790,
+        140
+      ],
+      "size": [
+        240,
+        440
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 25
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "PreviewImage"
+      },
+      "color": "#232",
+      "bgcolor": "#353"
+    },
+    {
+      "id": 106,
+      "type": "MarkdownNote",
+      "pos": [
+        160,
+        140
+      ],
+      "size": [
+        360,
+        635.265625
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "title": "README",
+      "properties": {},
+      "widgets_values": [
+        "# Text-to-Image Workflow\n\nGenerate a still image from a text prompt.\n\n## Input nodes\n\n| Node / input | Description |\n| --- | --- |\n| Text To Image · prompt | Describe the subject, outfit, pose, action, scenery, camera, lighting, expression, and style using the example format below. |\n| Text To Image · aspect ratio | Select the output image shape. |\n| Text To Image · megapixels | Set the output resolution. Use 2 megapixels or less. |\n| Text To Image · seed | Use the same seed and prompt to repeat a result, or change the seed for a variation. |\n| Text To Image · loras | Optional LoRA stack. Leave disconnected to use the included model settings. |\n\n## Output nodes\n\n| Node / output | Description |\n| --- | --- |\n| Text To Image · IMAGE | Generated image. |\n| Preview Image | Displays the generated image in ComfyUI. |"
+      ],
+      "widgets_values_named": {
+        "text": "# Text-to-Image Workflow\n\nGenerate a still image from a text prompt.\n\n## Input nodes\n\n| Node / input | Description |\n| --- | --- |\n| Text To Image · prompt | Describe the subject, outfit, pose, action, scenery, camera, lighting, expression, and style using the example format below. |\n| Text To Image · aspect ratio | Select the output image shape. |\n| Text To Image · megapixels | Set the output resolution. Use 2 megapixels or less. |\n| Text To Image · seed | Use the same seed and prompt to repeat a result, or change the seed for a variation. |\n| Text To Image · loras | Optional LoRA stack. Leave disconnected to use the included model settings. |\n\n## Output nodes\n\n| Node / output | Description |\n| --- | --- |\n| Text To Image · IMAGE | Generated image. |\n| Preview Image | Displays the generated image in ComfyUI. |"
+      },
+      "color": "#323",
+      "bgcolor": "#535"
+    }
+  ],
+  "links": [
+    [
+      25,
+      "8543ede5",
+      0,
+      101,
+      0,
+      "IMAGE"
+    ]
+  ],
+  "groups": [],
+  "definitions": {
+    "subgraphs": [
+      {
+        "id": "f5d7b027-4209-454b-b93a-f62d187bb6e2",
+        "version": 1,
+        "state": {
+          "lastGroupId": 0,
+          "lastNodeId": 115,
+          "lastLinkId": 53,
+          "lastRerouteId": 0
+        },
+        "revision": 0,
+        "config": {},
+        "name": "Text To Image (ahegao.red)",
+        "description": "Auto-generated subgraph for Text to Image",
+        "inputNode": {
+          "id": -10,
+          "bounding": [
+            -602.132338395816,
+            -6.761072962346367,
+            128,
+            148
+          ]
+        },
+        "outputNode": {
+          "id": -20,
+          "bounding": [
+            123.40617787713892,
+            405.6475579244692,
+            128,
+            68
+          ]
+        },
+        "inputs": [
+          {
+            "id": "fd4a9585-577e-4a73-9c03-864b1a1ae9e1",
+            "name": "text",
+            "type": "STRING",
+            "linkIds": [
+              18
+            ],
+            "localized_name": "text",
+            "label": "prompt",
+            "pos": [
+              -498.13233839581596,
+              17.23892703765363
+            ]
+          },
+          {
+            "id": "913b71c2-536c-499b-a692-8c89c4273ac9",
+            "name": "aspect_ratio",
+            "type": "COMBO",
+            "linkIds": [
+              36
+            ],
+            "label": "aspect ratio",
+            "pos": [
+              -498.13233839581596,
+              37.23892703765363
+            ]
+          },
+          {
+            "id": "6b88041d-260c-4c84-a76f-68bf209c5f5a",
+            "name": "megapixels",
+            "type": "FLOAT",
+            "linkIds": [
+              37
+            ],
+            "pos": [
+              -498.13233839581596,
+              57.23892703765363
+            ]
+          },
+          {
+            "id": "7c10f2b0-acd2-4b9c-84ac-510cfe566ab1",
+            "name": "seed",
+            "type": "INT",
+            "linkIds": [
+              28
+            ],
+            "pos": [
+              -498.13233839581596,
+              77.23892703765364
+            ]
+          },
+          {
+            "id": "3a7c1d0e-5f42-4b8a-9e63-72c8d5a1b4f0",
+            "name": "loras",
+            "type": "LORA_STACK",
+            "linkIds": [
+              52
+            ],
+            "localized_name": "loras",
+            "label": "loras",
+            "pos": [
+              -498.13233839581596,
+              97.23892703765364
+            ]
+          }
+        ],
+        "outputs": [
+          {
+            "id": "66b98007-99de-43cf-bf1b-1a267ebf3066",
+            "name": "OUTPUT0",
+            "type": "IMAGE",
+            "linkIds": [
+              24
+            ],
+            "localized_name": "IMAGE",
+            "label": "IMAGE",
+            "pos": [
+              147.40617787713893,
+              429.6475579244692
+            ]
+          }
+        ],
+        "widgets": [],
+        "nodes": [
+          {
+            "id": 3,
+            "type": "VAELoader",
+            "pos": [
+              -419.99999562367293,
+              30
+            ],
+            "size": [
+              225,
+              34
+            ],
+            "flags": {
+              "collapsed": true
+            },
+            "order": 0,
+            "mode": 0,
+            "inputs": [],
+            "outputs": [
+              {
+                "localized_name": "VAE",
+                "name": "VAE",
+                "type": "VAE",
+                "links": []
+              }
+            ],
+            "properties": {
+              "Node name for S&R": "VAELoader"
+            },
+            "widgets_values": [
+              "ahegao_red_t2i_vae.safetensors"
+            ],
+            "widgets_values_named": {
+              "vae_name": "ahegao_red_t2i_vae.safetensors"
+            }
+          },
+          {
+            "id": 9,
+            "type": "ConditioningZeroOut",
+            "pos": [
+              -419.92665393811393,
+              469.64901838417495
+            ],
+            "size": [
+              225,
+              26
+            ],
+            "flags": {
+              "collapsed": true
+            },
+            "order": 4,
+            "mode": 0,
+            "inputs": [
+              {
+                "localized_name": "conditioning",
+                "name": "conditioning",
+                "type": "CONDITIONING",
+                "link": 10
+              }
+            ],
+            "outputs": [
+              {
+                "localized_name": "CONDITIONING",
+                "name": "CONDITIONING",
+                "type": "CONDITIONING",
+                "links": []
+              }
+            ],
+            "properties": {
+              "Node name for S&R": "ConditioningZeroOut"
+            }
+          },
+          {
+            "id": 8,
+            "type": "CLIPTextEncode",
+            "pos": [
+              -419.92665393811393,
+              429.6490183841748
+            ],
+            "size": [
+              225,
+              34
+            ],
+            "flags": {
+              "collapsed": true
+            },
+            "order": 3,
+            "mode": 0,
+            "inputs": [
+              {
+                "localized_name": "clip",
+                "name": "clip",
+                "type": "CLIP",
+                "link": 42
+              },
+              {
+                "localized_name": "text",
+                "name": "text",
+                "type": "STRING",
+                "widget": {
+                  "name": "text"
+                },
+                "link": 18
+              }
+            ],
+            "outputs": [
+              {
+                "localized_name": "CONDITIONING",
+                "name": "CONDITIONING",
+                "type": "CONDITIONING",
+                "links": []
+              }
+            ],
+            "properties": {
+              "Node name for S&R": "CLIPTextEncode"
+            },
+            "widgets_values": [
+              ""
+            ],
+            "widgets_values_named": {
+              "text": ""
+            }
+          },
+          {
+            "id": 10,
+            "type": "EmptyLatentImage",
+            "pos": [
+              -144.97362000533033,
+              338.69126259337907
+            ],
+            "size": [
+              225,
+              34
+            ],
+            "flags": {
+              "collapsed": true
+            },
+            "order": 5,
+            "mode": 0,
+            "inputs": [
+              {
+                "localized_name": "width",
+                "name": "width",
+                "type": "INT",
+                "widget": {
+                  "name": "width"
+                },
+                "link": 34
+              },
+              {
+                "localized_name": "height",
+                "name": "height",
+                "type": "INT",
+                "widget": {
+                  "name": "height"
+                },
+                "link": 35
+              }
+            ],
+            "outputs": [
+              {
+                "localized_name": "LATENT",
+                "name": "LATENT",
+                "type": "LATENT",
+                "links": []
+              }
+            ],
+            "properties": {
+              "Node name for S&R": "EmptyLatentImage"
+            },
+            "widgets_values": [
+              512,
+              512,
+              1
+            ],
+            "widgets_values_named": {
+              "width": 512,
+              "height": 512,
+              "batch_size": 1
+            }
+          },
+          {
+            "id": 12,
+            "type": "VAEDecode",
+            "pos": [
+              -134.6407262001472,
+              473.734257638425
+            ],
+            "size": [
+              225,
+              46
+            ],
+            "flags": {
+              "collapsed": true
+            },
+            "order": 7,
+            "mode": 0,
+            "inputs": [
+              {
+                "localized_name": "samples",
+                "name": "samples",
+                "type": "LATENT",
+                "link": 15
+              },
+              {
+                "localized_name": "vae",
+                "name": "vae",
+                "type": "VAE",
+                "link": 16
+              }
+            ],
+            "outputs": [
+              {
+                "localized_name": "IMAGE",
+                "name": "IMAGE",
+                "type": "IMAGE",
+                "links": []
+              }
+            ],
+            "properties": {
+              "Node name for S&R": "VAEDecode"
+            }
+          },
+          {
+            "id": 11,
+            "type": "KSampler",
+            "pos": [
+              -144.97362000533033,
+              38.69126259337782
+            ],
+            "size": [
+              225,
+              262
+            ],
+            "flags": {},
+            "order": 6,
+            "mode": 0,
+            "inputs": [
+              {
+                "localized_name": "model",
+                "name": "model",
+                "type": "MODEL",
+                "link": 41
+              },
+              {
+                "localized_name": "positive",
+                "name": "positive",
+                "type": "CONDITIONING",
+                "link": 12
+              },
+              {
+                "localized_name": "negative",
+                "name": "negative",
+                "type": "CONDITIONING",
+                "link": 13
+              },
+              {
+                "localized_name": "latent_image",
+                "name": "latent_image",
+                "type": "LATENT",
+                "link": 14
+              },
+              {
+                "localized_name": "seed",
+                "name": "seed",
+                "type": "INT",
+                "widget": {
+                  "name": "seed"
+                },
+                "link": 28
+              }
+            ],
+            "outputs": [
+              {
+                "localized_name": "LATENT",
+                "name": "LATENT",
+                "type": "LATENT",
+                "links": []
+              }
+            ],
+            "properties": {
+              "Node name for S&R": "KSampler"
+            },
+            "widgets_values": [
+              216676229314734,
+              "randomize",
+              8,
+              1,
+              "euler",
+              "simple",
+              1
+            ],
+            "widgets_values_named": {
+              "seed": 216676229314734,
+              "control_after_generate": "randomize",
+              "steps": 8,
+              "cfg": 1,
+              "sampler_name": "euler",
+              "scheduler": "simple",
+              "denoise": 1
+            }
+          },
+          {
+            "id": 1,
+            "type": "UNETLoader",
+            "pos": [
+              -420,
+              70
+            ],
+            "size": [
+              225,
+              34
+            ],
+            "flags": {
+              "collapsed": true
+            },
+            "order": 1,
+            "mode": 0,
+            "inputs": [],
+            "outputs": [
+              {
+                "localized_name": "MODEL",
+                "name": "MODEL",
+                "type": "MODEL",
+                "links": [
+                  45
+                ]
+              }
+            ],
+            "properties": {
+              "Node name for S&R": "UNETLoader"
+            },
+            "widgets_values": [
+              "ahegao_red_t2i_unet.safetensors",
+              "default"
+            ],
+            "widgets_values_named": {
+              "unet_name": "ahegao_red_t2i_unet.safetensors",
+              "weight_dtype": "default"
+            }
+          },
+          {
+            "id": 2,
+            "type": "CLIPLoader",
+            "pos": [
+              -420,
+              110
+            ],
+            "size": [
+              225,
+              34
+            ],
+            "flags": {
+              "collapsed": true
+            },
+            "order": 2,
+            "mode": 0,
+            "inputs": [],
+            "outputs": [
+              {
+                "localized_name": "CLIP",
+                "name": "CLIP",
+                "type": "CLIP",
+                "links": [
+                  46
+                ]
+              }
+            ],
+            "properties": {
+              "Node name for S&R": "CLIPLoader"
+            },
+            "widgets_values": [
+              "ahegao_red_t2i_text_encoder.safetensors",
+              "krea2",
+              "default"
+            ],
+            "widgets_values_named": {
+              "clip_name": "ahegao_red_t2i_text_encoder.safetensors",
+              "type": "krea2",
+              "device": "default"
+            }
+          },
+          {
+            "id": 103,
+            "type": "ResolutionSelector",
+            "pos": [
+              -144.97362000533033,
+              375.1076280044773
+            ],
+            "size": [
+              225,
+              54
+            ],
+            "flags": {
+              "collapsed": true
+            },
+            "order": 8,
+            "mode": 0,
+            "inputs": [
+              {
+                "localized_name": "aspect_ratio",
+                "name": "aspect_ratio",
+                "type": "COMBO",
+                "widget": {
+                  "name": "aspect_ratio"
+                },
+                "link": 36
+              },
+              {
+                "localized_name": "megapixels",
+                "name": "megapixels",
+                "type": "FLOAT",
+                "widget": {
+                  "name": "megapixels"
+                },
+                "link": 37
+              }
+            ],
+            "outputs": [
+              {
+                "localized_name": "width",
+                "name": "width",
+                "type": "INT",
+                "links": [
+                  34
+                ]
+              },
+              {
+                "localized_name": "height",
+                "name": "height",
+                "type": "INT",
+                "links": [
+                  35
+                ]
+              }
+            ],
+            "properties": {
+              "Node name for S&R": "ResolutionSelector"
+            },
+            "widgets_values": [
+              "3:4 (Portrait Standard)",
+              1,
+              8
+            ],
+            "widgets_values_named": {
+              "aspect_ratio": "3:4 (Portrait Standard)",
+              "megapixels": 1,
+              "multiple": 8
+            }
+          },
+          {
+            "id": 108,
+            "type": "CR Apply LoRA Stack",
+            "pos": [
+              -420.81815350710895,
+              230.55025867192322
+            ],
+            "size": [
+              235.0625,
+              98.671875
+            ],
+            "flags": {},
+            "order": 9,
+            "mode": 0,
+            "inputs": [
+              {
+                "localized_name": "model",
+                "name": "model",
+                "type": "MODEL",
+                "link": 45
+              },
+              {
+                "localized_name": "clip",
+                "name": "clip",
+                "type": "CLIP",
+                "link": 46
+              },
+              {
+                "localized_name": "lora_stack",
+                "name": "lora_stack",
+                "type": "LORA_STACK",
+                "link": 51
+              }
+            ],
+            "outputs": [
+              {
+                "localized_name": "MODEL",
+                "name": "MODEL",
+                "type": "MODEL",
+                "slot_index": 0,
+                "links": [
+                  41
+                ]
+              },
+              {
+                "localized_name": "CLIP",
+                "name": "CLIP",
+                "type": "CLIP",
+                "slot_index": 1,
+                "links": [
+                  42
+                ]
+              },
+              {
+                "localized_name": "show_help",
+                "name": "show_help",
+                "type": "STRING",
+                "links": null
+              }
+            ],
+            "title": "Apply LoRA Stack",
+            "properties": {
+              "Node name for S&R": "CR Apply LoRA Stack"
+            }
+          },
+          {
+            "id": 111,
+            "type": "CR LoRA Stack",
+            "pos": [
+              -417.57188163063336,
+              148.61019517004254
+            ],
+            "size": [
+              225,
+              54
+            ],
+            "flags": {
+              "collapsed": true
+            },
+            "order": 10,
+            "mode": 0,
+            "inputs": [
+              {
+                "localized_name": "lora_stack",
+                "name": "lora_stack",
+                "shape": 7,
+                "type": "LORA_STACK",
+                "link": 52
+              }
+            ],
+            "outputs": [
+              {
+                "localized_name": "LORA_STACK",
+                "name": "LORA_STACK",
+                "type": "LORA_STACK",
+                "slot_index": 0,
+                "links": [
+                  48
+                ]
+              },
+              {
+                "localized_name": "show_help",
+                "name": "show_help",
+                "type": "STRING",
+                "links": null
+              }
+            ],
+            "properties": {
+              "Node name for S&R": "CR LoRA Stack"
+            },
+            "widgets_values": [
+              "On",
+              "ahegao_red_t2i_lora_1.safetensors",
+              1,
+              1,
+              "On",
+              "ahegao_red_t2i_lora_2.safetensors",
+              1,
+              1,
+              "On",
+              "ahegao_red_t2i_lora_3.safetensors",
+              1,
+              1
+            ],
+            "widgets_values_named": {
+              "switch_1": "On",
+              "lora_name_1": "ahegao_red_t2i_lora_1.safetensors",
+              "model_weight_1": 1,
+              "clip_weight_1": 1,
+              "switch_2": "On",
+              "lora_name_2": "ahegao_red_t2i_lora_2.safetensors",
+              "model_weight_2": 1,
+              "clip_weight_2": 1,
+              "switch_3": "On",
+              "lora_name_3": "ahegao_red_t2i_lora_3.safetensors",
+              "model_weight_3": 1,
+              "clip_weight_3": 1
+            }
+          },
+          {
+            "id": 112,
+            "type": "CR LoRA Stack",
+            "pos": [
+              -414.56414736168153,
+              188.5140137662084
+            ],
+            "size": [
+              225,
+              54
+            ],
+            "flags": {
+              "collapsed": true
+            },
+            "order": 11,
+            "mode": 0,
+            "inputs": [
+              {
+                "localized_name": "lora_stack",
+                "name": "lora_stack",
+                "shape": 7,
+                "type": "LORA_STACK",
+                "link": 48
+              }
+            ],
+            "outputs": [
+              {
+                "localized_name": "LORA_STACK",
+                "name": "LORA_STACK",
+                "type": "LORA_STACK",
+                "slot_index": 0,
+                "links": [
+                  51
+                ]
+              },
+              {
+                "localized_name": "show_help",
+                "name": "show_help",
+                "type": "STRING",
+                "links": null
+              }
+            ],
+            "properties": {
+              "Node name for S&R": "CR LoRA Stack"
+            },
+            "widgets_values": [
+              "On",
+              "ahegao_red_t2i_lora_4.safetensors",
+              0.1,
+              0.1,
+              "Off",
+              "None",
+              0,
+              0,
+              "Off",
+              "None",
+              0,
+              0
+            ],
+            "widgets_values_named": {
+              "switch_1": "On",
+              "lora_name_1": "ahegao_red_t2i_lora_4.safetensors",
+              "model_weight_1": 0.1,
+              "clip_weight_1": 0.1,
+              "switch_2": "Off",
+              "lora_name_2": "None",
+              "model_weight_2": 0,
+              "clip_weight_2": 0,
+              "switch_3": "Off",
+              "lora_name_3": "None",
+              "model_weight_3": 0,
+              "clip_weight_3": 0
+            }
+          }
+        ],
+        "groups": [
+          {
+            "id": "g-loaders",
+            "title": "Model Loaders",
+            "bounding": [
+              -440,
+              -41.136917289117434,
+              267.59853611130916,
+              382.7455262618674
+            ],
+            "color": "#3f789e",
+            "flags": {}
+          },
+          {
+            "id": "g-clip",
+            "title": "Text & Conditioning",
+            "bounding": [
+              -439.92665393811393,
+              349.64901838417467,
+              267.9270977746143,
+              140.2367992193805
+            ],
+            "color": "#88A",
+            "flags": {}
+          },
+          {
+            "id": "g-sampler",
+            "title": "Latent & Sampling",
+            "bounding": [
+              -164.97362000533022,
+              -41.308737406621916,
+              268.4506109498394,
+              428.94932079579087
+            ],
+            "color": "#A83",
+            "flags": {}
+          },
+          {
+            "id": "g-output",
+            "title": "Output",
+            "bounding": [
+              -164.64072620014701,
+              393.7342576384247,
+              267.5673327764886,
+              95.95786601755003
+            ],
+            "color": "#3A8",
+            "flags": {}
+          }
+        ],
+        "links": [
+          {
+            "id": 10,
+            "origin_id": 8,
+            "origin_slot": 0,
+            "target_id": 9,
+            "target_slot": 0,
+            "type": "CONDITIONING"
+          },
+          {
+            "id": 12,
+            "origin_id": 8,
+            "origin_slot": 0,
+            "target_id": 11,
+            "target_slot": 1,
+            "type": "CONDITIONING"
+          },
+          {
+            "id": 13,
+            "origin_id": 9,
+            "origin_slot": 0,
+            "target_id": 11,
+            "target_slot": 2,
+            "type": "CONDITIONING"
+          },
+          {
+            "id": 14,
+            "origin_id": 10,
+            "origin_slot": 0,
+            "target_id": 11,
+            "target_slot": 3,
+            "type": "LATENT"
+          },
+          {
+            "id": 15,
+            "origin_id": 11,
+            "origin_slot": 0,
+            "target_id": 12,
+            "target_slot": 0,
+            "type": "LATENT"
+          },
+          {
+            "id": 16,
+            "origin_id": 3,
+            "origin_slot": 0,
+            "target_id": 12,
+            "target_slot": 1,
+            "type": "VAE"
+          },
+          {
+            "id": 24,
+            "origin_id": 12,
+            "origin_slot": 0,
+            "target_id": -20,
+            "target_slot": 0,
+            "type": "IMAGE"
+          },
+          {
+            "id": 18,
+            "origin_id": -10,
+            "origin_slot": 0,
+            "target_id": 8,
+            "target_slot": 1,
+            "type": "STRING"
+          },
+          {
+            "id": 28,
+            "origin_id": -10,
+            "origin_slot": 3,
+            "target_id": 11,
+            "target_slot": 4,
+            "type": "INT"
+          },
+          {
+            "id": 34,
+            "origin_id": 103,
+            "origin_slot": 0,
+            "target_id": 10,
+            "target_slot": 0,
+            "type": "INT"
+          },
+          {
+            "id": 35,
+            "origin_id": 103,
+            "origin_slot": 1,
+            "target_id": 10,
+            "target_slot": 1,
+            "type": "INT"
+          },
+          {
+            "id": 36,
+            "origin_id": -10,
+            "origin_slot": 1,
+            "target_id": 103,
+            "target_slot": 0,
+            "type": "COMBO"
+          },
+          {
+            "id": 37,
+            "origin_id": -10,
+            "origin_slot": 2,
+            "target_id": 103,
+            "target_slot": 1,
+            "type": "FLOAT"
+          },
+          {
+            "id": 41,
+            "origin_id": 108,
+            "origin_slot": 0,
+            "target_id": 11,
+            "target_slot": 0,
+            "type": "MODEL"
+          },
+          {
+            "id": 42,
+            "origin_id": 108,
+            "origin_slot": 1,
+            "target_id": 8,
+            "target_slot": 0,
+            "type": "CLIP"
+          },
+          {
+            "id": 45,
+            "origin_id": 1,
+            "origin_slot": 0,
+            "target_id": 108,
+            "target_slot": 0,
+            "type": "MODEL"
+          },
+          {
+            "id": 46,
+            "origin_id": 2,
+            "origin_slot": 0,
+            "target_id": 108,
+            "target_slot": 1,
+            "type": "CLIP"
+          },
+          {
+            "id": 48,
+            "origin_id": 111,
+            "origin_slot": 0,
+            "target_id": 112,
+            "target_slot": 0,
+            "type": "LORA_STACK"
+          },
+          {
+            "id": 51,
+            "origin_id": 112,
+            "origin_slot": 0,
+            "target_id": 108,
+            "target_slot": 2,
+            "type": "LORA_STACK"
+          },
+          {
+            "id": 52,
+            "origin_id": -10,
+            "origin_slot": 4,
+            "target_id": 111,
+            "target_slot": 0,
+            "type": "LORA_STACK"
+          }
+        ],
+        "extra": {
+          "workflowRendererVersion": "LG"
+        }
+      }
+    ]
+  },
+  "config": {},
+  "extra": {
+    "frontendVersion": "1.49.6",
+    "ds": {
+      "scale": 1.1820233942130105,
+      "offset": [
+        217.16666666666663,
+        14.2109375
+      ]
+    }
+  },
+  "version": 0.4
+}

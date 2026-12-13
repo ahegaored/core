@@ -1,0 +1,7 @@
+.env
+.env.*
+sources.b64
+.DS_Store
+workspace/
+models/
+output/
