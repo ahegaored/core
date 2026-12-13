@@ -7,7 +7,7 @@
 [![CUDA runtime: 12.8](https://img.shields.io/badge/CUDA-12.8-76B900?logo=nvidia&logoColor=white)](Dockerfile)
 [![ComfyUI: 3 workflows](https://img.shields.io/badge/ComfyUI-3_workflows-AC4776)](#workflows)
 
-**ahegaored/core** is a Docker image for creating studio-quality NSFW images and videos. It runs ComfyUI with three preconfigured workflows and downloads the required models on first startup.
+**ahegaored/core** is a Docker image for creating studio-quality NSFW images and videos.
 
 ## Workflows
 
