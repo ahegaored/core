@@ -5,3 +5,4 @@ sources.b64
 workspace/
 models/
 output/
+*.env

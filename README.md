@@ -6,8 +6,9 @@
 [![Docker platform: linux/amd64](https://img.shields.io/badge/Docker-linux%2Famd64-2496ED?logo=docker&logoColor=white)](#run-ahegaoredcore-locally)
 [![CUDA runtime: 12.8](https://img.shields.io/badge/CUDA-12.8-76B900?logo=nvidia&logoColor=white)](Dockerfile)
 [![ComfyUI: 3 workflows](https://img.shields.io/badge/ComfyUI-3_workflows-AC4776)](#workflows)
+[![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 
-The ComfyUI-based backend for creating studio-quality NSFW images and videos.
+The ComfyUI-based backend for creating studio-quality adult content.
 
 ## Workflows
 
@@ -22,24 +23,35 @@ Core comes with three workflows.
 
 For all three workflows, we recommend an NVIDIA GPU with at least 32 GB of VRAM and 90 GB of free space in `/workspace`.
 
-Set `HF_TOKEN` to your Hugging Face access token and `CA_TOKEN` to your Civitai API key. The first start downloads about 65 GB of models. Keep `/workspace` on a persistent volume to reuse the models and save your outputs.
+### Running locally
 
-### Run ahegaored/core locally
+Install [Docker](https://www.docker.com/products/docker-desktop/) with NVIDIA GPU support. Save your [Hugging Face token](https://huggingface.co/settings/tokens) and [Civitai API key](https://civitai.com/user/account) in a file named `.env`.
 
-Install Docker with NVIDIA GPU support. Export both tokens in your shell, then run from the repository root:
-
-```sh
-docker build -t ahegaored/core .
-docker run --rm --gpus all -p 127.0.0.1:8188:8188 \
-  -e HF_TOKEN -e CA_TOKEN -v comfyui:/workspace ahegaored/core
+```dotenv
+HF_TOKEN=your_hugging_face_token
+CA_TOKEN=your_civitai_key
 ```
 
-Open [ComfyUI](http://localhost:8188) once the models finish downloading.
+Run this command from the folder containing `.env`.
 
-### Run ahegaored/core on RunPod
+```sh
+docker run -d --gpus all --env-file .env -p 127.0.0.1:8188:8188 -v comfyui:/workspace ghcr.io/ahegaored/core:latest
+```
+
+The first start downloads all required models. Once it finishes, open [ComfyUI](http://localhost:8188). Docker keeps your models and outputs in the `comfyui` volume.
+
+### Running on RunPod
 
 1. Create a [custom Pod template](https://docs.runpod.io/pods/templates/create-custom-template) with `ghcr.io/ahegaored/core:latest`.
 2. Mount persistent storage at `/workspace` and set both environment variables using RunPod secrets.
 3. Expose HTTP port `8188` and deploy the Pod. Once ComfyUI starts, open **Connect** and select port `8188`.
 
-The [HTTP proxy](https://docs.runpod.io/pods/configuration/expose-ports) URL is public. Protect access before uploading private files.
+---
+
+## Disclaimer
+
+You are solely responsible for how you use the software and for everything you create, store, or distribute with it. Use it only in compliance with all applicable laws. Do not use it to create sexual content depicting minors, real or fictional, or intimate content of a real person without their consent. You must be of legal age in your jurisdiction to use the software.
+
+## License
+
+Distributed under the [Apache License 2.0](LICENSE).

@@ -9,3 +9,4 @@ output
 .env.*
 sources.b64
 docs/
+*.env
