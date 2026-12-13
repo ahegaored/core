@@ -247,7 +247,6 @@ COPY startup-functions.sh /usr/local/bin/startup-functions.sh
 COPY workflows/text-to-image.workflow.json /opt/workflows/Text_to_Image.json
 COPY workflows/image-to-image.workflow.json /opt/workflows/Image_to_Image.json
 COPY workflows/image-to-video.workflow.json /opt/workflows/Image_to_Video.json
-COPY assets/default.png /opt/assets/default.png
 
 RUN printf 'KJNodes %s\n' "$(git -C /opt/ComfyUI/custom_nodes/kjnodes rev-parse HEAD)" >> /opt/BUILD_COMMITS \
     && sha256sum /opt/model-manifest.txt \

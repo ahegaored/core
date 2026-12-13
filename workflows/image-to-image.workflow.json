@@ -72,11 +72,11 @@
         ]
       },
       "widgets_values": [
-        "Apply stylized clown makeup to her face and all exposed upper-body skin: a full white base, bold eye makeup, arched brows, red cheeks and nose, and expressive red, blue, and black painted details. Give her a cheerful expression. Preserve the image’s 3D game art style, sculpted geometry, hand-painted textures, and simplified material shading. Keep her identity, hair, outfit, pose, scenery, lighting, and framing exactly the same.",
+        "",
         1010033636225960
       ],
       "widgets_values_named": {
-        "text": "Apply stylized clown makeup to her face and all exposed upper-body skin: a full white base, bold eye makeup, arched brows, red cheeks and nose, and expressive red, blue, and black painted details. Give her a cheerful expression. Preserve the image’s 3D game art style, sculpted geometry, hand-painted textures, and simplified material shading. Keep her identity, hair, outfit, pose, scenery, lighting, and framing exactly the same.",
+        "text": "",
         "seed": 1010033636225960
       },
       "color": "#322",
@@ -176,11 +176,11 @@
         "Node name for S&R": "LoadImage"
       },
       "widgets_values": [
-        "default.png",
+        "",
         "image"
       ],
       "widgets_values_named": {
-        "image": "default.png",
+        "image": "",
         "upload": "image"
       },
       "color": "#322",

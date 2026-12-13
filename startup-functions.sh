@@ -26,7 +26,6 @@ prepare_workspace() {
 
     seed_default_settings
     seed_workflows
-    seed_default_image
     setup_model_tree
 }
 
@@ -85,16 +84,6 @@ seed_workflows() {
         cp -f -- "${src}" "${workflows_dir}/"
         log "Seeded workflow $(basename "${src}")"
     done
-}
-
-# Place the default source image into the input directory so the image
-# workflows load a ready-to-use example on first open.
-seed_default_image() {
-    local default_src="/opt/assets/default.png"
-    if [[ -f "${default_src}" ]]; then
-        cp -f -- "${default_src}" "${input_dir}/default.png"
-        log "Seeded default source image"
-    fi
 }
 
 # ComfyUI resolves model files under ${app_dir}/models/<type>/<file>. The whole

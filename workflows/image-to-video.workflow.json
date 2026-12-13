@@ -74,12 +74,12 @@
         "previewExposures": []
       },
       "widgets_values": [
-        "Animate the stylized 3D game heroine applying pink lip gloss while holding a compact mirror. She glides the wand across her lips, presses them together, then tilts her head, gives her reflection a playful smile, and strikes a confident pose. Add expressive facial animation, a subtle hip shift, and gentle hair movement. Preserve her original design, outfit, environment, lighting, framing, and 3D game art style.",
+        "",
         24,
         5
       ],
       "widgets_values_named": {
-        "Prompt": "Animate the stylized 3D game heroine applying pink lip gloss while holding a compact mirror. She glides the wand across her lips, presses them together, then tilts her head, gives her reflection a playful smile, and strikes a confident pose. Add expressive facial animation, a subtle hip shift, and gentle hair movement. Preserve her original design, outfit, environment, lighting, framing, and 3D game art style.",
+        "Prompt": "",
         "Frame Rate": 24,
         "Duration": 5
       },
@@ -190,11 +190,11 @@
         "Node name for S&R": "LoadImage"
       },
       "widgets_values": [
-        "default.png",
+        "",
         "image"
       ],
       "widgets_values_named": {
-        "image": "default.png",
+        "image": "",
         "upload": "image"
       },
       "color": "#223",
@@ -1301,13 +1301,13 @@
               "Node name for S&R": "MiniMaxH3ImageToVideo"
             },
             "widgets_values": [
-              "Animate the stylized 3D game heroine applying pink lip gloss while holding a compact mirror. She glides the wand across her lips, presses them together, then tilts her head, gives her reflection a playful smile, and strikes a confident pose. Add expressive facial animation, a subtle hip shift, and gentle hair movement. Preserve her original design, outfit, environment, lighting, framing, and 3D game art style.",
+              "",
               1344,
               768,
               124
             ],
             "widgets_values_named": {
-              "prompt": "Animate the stylized 3D game heroine applying pink lip gloss while holding a compact mirror. She glides the wand across her lips, presses them together, then tilts her head, gives her reflection a playful smile, and strikes a confident pose. Add expressive facial animation, a subtle hip shift, and gentle hair movement. Preserve her original design, outfit, environment, lighting, framing, and 3D game art style.",
+              "prompt": "",
               "width": 1344,
               "height": 768,
               "length": 124
