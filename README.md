@@ -11,7 +11,7 @@ The ComfyUI-based backend for creating studio-quality NSFW images and videos.
 
 ## Workflows
 
-Start with a prompt or an existing image. You can use each workflow on its own or combine them to create a still, refine it, and turn it into a video with sound.
+Core comes with three workflows.
 
 | Text to image | Image to image | Image to video |
 | --- | --- | --- |
