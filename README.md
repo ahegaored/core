@@ -1,8 +1,8 @@
-<img src="docs/logo.png" width="72" alt="ahegao.red">
+<img src="docs/logo.png" width="72" alt="ahegaored/core">
 
-# ahegao.red Core
+# ahegaored/core
 
-**ahegao.red Core** is the ComfyUI package for creating game art and animated scenes. Generate a character from a prompt, refine the design, then animate it with sound. All three workflows run in one Docker image on your own NVIDIA GPU or on RunPod.
+**ahegaored/core** is the ComfyUI package for creating game art and animated scenes. Generate a character from a prompt, refine the design, then animate it with sound. All three workflows run in one Docker image on your own NVIDIA GPU or on RunPod.
 
 ## Workflows
 
@@ -19,7 +19,7 @@ For all three workflows, we recommend an NVIDIA GPU with at least 32 GB of VRAM 
 
 Set `HF_TOKEN` to your Hugging Face access token and `CA_TOKEN` to your Civitai API key. The first start downloads about 65 GB of models. Keep `/workspace` on a persistent volume to reuse the models and save your outputs.
 
-### Run Core locally
+### Run ahegaored/core locally
 
 Install Docker with NVIDIA GPU support. Export both tokens in your shell, then run from the repository root:
 
@@ -31,7 +31,7 @@ docker run --rm --gpus all -p 127.0.0.1:8188:8188 \
 
 Open [ComfyUI](http://localhost:8188) once the models finish downloading.
 
-### Run Core on RunPod
+### Run ahegaored/core on RunPod
 
 1. Create a [custom Pod template](https://docs.runpod.io/pods/templates/create-custom-template) with `ghcr.io/ahegaored/core:latest`.
 2. Mount persistent storage at `/workspace` and set both environment variables using RunPod secrets.
