@@ -8,3 +8,4 @@ output
 .env
 .env.*
 sources.b64
+docs/
