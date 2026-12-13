@@ -1,6 +1,8 @@
-# Getting started
+<img src="docs/logo.png" width="72" alt="ahegao.red">
 
-One ComfyUI image for creating concept art, editing stills, and animating scenes with sound.
+# ahegao.red Core
+
+**ahegao.red Core** is the ComfyUI package for creating game art and animated scenes. Generate a character from a prompt, refine the design, then animate it with sound. All three workflows run in one Docker image on your own NVIDIA GPU or on RunPod.
 
 ## Workflows
 
@@ -11,25 +13,25 @@ Open **Workflows** in ComfyUI and choose a starting point. The editing and video
 | [![Text to image workflow](docs/text-to-image.webp)](docs/text-to-image.webp) | [![Image to image workflow](docs/image-to-image.webp)](docs/image-to-image.webp) | [![Image to video workflow](docs/image-to-video.webp)](docs/image-to-video.webp) |
 | Describe a character or setting to generate a concept image. | Change details such as makeup or lighting while keeping the character recognizable. | Start with a still and describe the motion to generate a short clip with matching audio. |
 
-## Prerequisites
+## Getting started
 
 For all three workflows, we recommend an NVIDIA GPU with at least 32 GB of VRAM and 90 GB of free space in `/workspace`.
 
 Set `HF_TOKEN` to your Hugging Face access token and `CA_TOKEN` to your Civitai API key. The first start downloads about 65 GB of models. Keep `/workspace` on a persistent volume to reuse the models and save your outputs.
 
-## Running locally
+### Run Core locally
 
 Install Docker with NVIDIA GPU support. Export both tokens in your shell, then run from the repository root:
 
 ```sh
-docker build -t core .
+docker build -t ahegaored/core .
 docker run --rm --gpus all -p 127.0.0.1:8188:8188 \
-  -e HF_TOKEN -e CA_TOKEN -v comfyui:/workspace core
+  -e HF_TOKEN -e CA_TOKEN -v comfyui:/workspace ahegaored/core
 ```
 
 Open [ComfyUI](http://localhost:8188) once the models finish downloading.
 
-## Running on RunPod
+### Run Core on RunPod
 
 1. Create a [custom Pod template](https://docs.runpod.io/pods/templates/create-custom-template) with `ghcr.io/ahegaored/core:latest`.
 2. Mount persistent storage at `/workspace` and set both environment variables using RunPod secrets.
