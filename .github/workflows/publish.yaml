@@ -1,4 +1,4 @@
-name: Build ComfyUI image
+name: Publish Image
 
 on:
   push:
