@@ -8,7 +8,7 @@
 [![ComfyUI: 3 workflows](https://img.shields.io/badge/ComfyUI-3_workflows-AC4776)](#workflows)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 
-The ComfyUI-based backend for creating studio-quality adult content.
+The ComfyUI-based backend for creating studio-grade adult content.
 
 ## Workflows
 
@@ -38,7 +38,9 @@ Run this command from the folder containing `.env`.
 docker run -d --gpus all --env-file .env -p 127.0.0.1:8188:8188 -v comfyui:/workspace ghcr.io/ahegaored/core:latest
 ```
 
-The first start downloads all required models. Once it finishes, open [ComfyUI](http://localhost:8188). Docker keeps your models and outputs in the `comfyui` volume.
+The first start downloads all required models. Docker keeps your models and outputs in the `comfyui` volume.
+
+Once done, open [http://localhost:8188](http://localhost:8188) in your browser.
 
 ### Running on RunPod
 
