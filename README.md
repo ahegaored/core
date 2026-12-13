@@ -7,7 +7,7 @@
 [![CUDA runtime: 12.8](https://img.shields.io/badge/CUDA-12.8-76B900?logo=nvidia&logoColor=white)](Dockerfile)
 [![ComfyUI: 3 workflows](https://img.shields.io/badge/ComfyUI-3_workflows-AC4776)](#workflows)
 
-**ahegaored/core** is a ComfyUI package for creating studio-quality NSFW adult content. All three workflows run in one Docker image on your own NVIDIA GPU or on RunPod.
+**ahegaored/core** is a ComfyUI package for creating studio-quality NSFW adult content.
 
 ## Workflows
 
