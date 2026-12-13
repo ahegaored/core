@@ -11,7 +11,7 @@
 
 ## Workflows
 
-Open **Workflows** in ComfyUI and choose a starting point. The editing and video workflows include [default.png](assets/default.png) so you can try them before uploading your own image.
+Start with a prompt or an existing image. You can use each workflow on its own or combine them to create a still, refine it, and turn it into a video with sound.
 
 | Text to image | Image to image | Image to video |
 | --- | --- | --- |
