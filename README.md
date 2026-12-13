@@ -7,7 +7,7 @@
 [![CUDA runtime: 12.8](https://img.shields.io/badge/CUDA-12.8-76B900?logo=nvidia&logoColor=white)](Dockerfile)
 [![ComfyUI: 3 workflows](https://img.shields.io/badge/ComfyUI-3_workflows-AC4776)](#workflows)
 
-**ahegaored/core** is the ComfyUI package for creating game art and animated scenes. Generate a character from a prompt, refine the design, then animate it with sound. All three workflows run in one Docker image on your own NVIDIA GPU or on RunPod.
+**ahegaored/core** is a ComfyUI package for creating studio-quality NSFW images and videos featuring adults. All three workflows run in one Docker image on your own NVIDIA GPU or on RunPod.
 
 ## Workflows
 
@@ -16,7 +16,7 @@ Open **Workflows** in ComfyUI and choose a starting point. The editing and video
 | Text to image | Image to image | Image to video |
 | --- | --- | --- |
 | [![Text to image workflow](docs/text-to-image.webp)](docs/text-to-image.webp) | [![Image to image workflow](docs/image-to-image.webp)](docs/image-to-image.webp) | [![Image to video workflow](docs/image-to-video.webp)](docs/image-to-video.webp) |
-| Describe a character or setting to generate a concept image. | Change details such as makeup or lighting while keeping the character recognizable. | Start with a still and describe the motion to generate a short clip with matching audio. |
+| Describe the subject, pose, lighting, and framing to create a still. | Refine makeup, lighting, or styling while preserving the subject’s likeness. | Describe subject and camera movement to turn a still into a short video with matching audio. |
 
 ## Getting started
 
