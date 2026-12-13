@@ -2,6 +2,11 @@
 
 # ahegaored/core
 
+[![Image build](https://img.shields.io/github/actions/workflow/status/ahegaored/core/image.yml?branch=main&label=build&logo=githubactions&logoColor=white)](https://github.com/ahegaored/core/actions/workflows/image.yml)
+[![Docker platform: linux/amd64](https://img.shields.io/badge/Docker-linux%2Famd64-2496ED?logo=docker&logoColor=white)](#run-ahegaoredcore-locally)
+[![CUDA runtime: 12.8](https://img.shields.io/badge/CUDA-12.8-76B900?logo=nvidia&logoColor=white)](Dockerfile)
+[![ComfyUI: 3 workflows](https://img.shields.io/badge/ComfyUI-3_workflows-AC4776)](#workflows)
+
 **ahegaored/core** is the ComfyUI package for creating game art and animated scenes. Generate a character from a prompt, refine the design, then animate it with sound. All three workflows run in one Docker image on your own NVIDIA GPU or on RunPod.
 
 ## Workflows
