@@ -30,13 +30,6 @@ Hardware requirements depend on the workflows in use:
 
 ### Running locally
 
-Save your [Hugging Face token](https://huggingface.co/settings/tokens) and [Civitai API key](https://civitai.com/user/account) in a file named `.env`.
-
-```dotenv
-HF_TOKEN=your_hugging_face_token
-CA_TOKEN=your_civitai_key
-```
-
 Install Docker with NVIDIA GPU support:
 
 - **Linux:** install [Docker Engine](https://docs.docker.com/engine/install/) and the [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html):
@@ -60,10 +53,10 @@ Verify GPU access:
 docker run --rm --gpus all ubuntu nvidia-smi
 ```
 
-Run this command from the folder containing `.env`:
+Create a [Hugging Face read token](https://huggingface.co/settings/tokens) and a [Civitai API key](https://civitai.com/user/account), then run this command with both values filled in:
 
 ```sh
-docker run -d --name comfyui --gpus all --env-file .env -p 127.0.0.1:8188:8188 -v comfyui:/workspace ghcr.io/ahegaored/core:latest
+docker run -d --name comfyui --gpus all -e HF_TOKEN=your_hugging_face_token -e CA_TOKEN=your_civitai_key -p 127.0.0.1:8188:8188 -v comfyui:/workspace ghcr.io/ahegaored/core:latest
 ```
 
 The first start downloads all models into the `comfyui` volume. Once ComfyUI is ready, open [http://localhost:8188](http://localhost:8188) in your browser.
