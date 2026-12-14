@@ -31,7 +31,22 @@ HF_TOKEN=your_hugging_face_token
 CA_TOKEN=your_civitai_key
 ```
 
-Install Docker with NVIDIA GPU support: [Docker Engine](https://docs.docker.com/engine/install/) plus the [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html) on Linux, or [Docker Desktop](https://www.docker.com/products/docker-desktop/) with the WSL 2 backend on Windows.
+Install Docker with NVIDIA GPU support:
+
+- **Linux:** install [Docker Engine](https://docs.docker.com/engine/install/) and the [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html):
+
+  ```sh
+  curl -fsSL https://nvidia.github.io/libnvidia-container/gpgkey | sudo gpg --batch --yes --dearmor -o /usr/share/keyrings/nvidia-container-toolkit-keyring.gpg
+  curl -fsSL https://nvidia.github.io/libnvidia-container/stable/deb/nvidia-container-toolkit.list | \
+    sed 's#deb https://#deb [signed-by=/usr/share/keyrings/nvidia-container-toolkit-keyring.gpg] https://#g' | \
+    sudo tee /etc/apt/sources.list.d/nvidia-container-toolkit.list > /dev/null
+  sudo apt-get update
+  sudo apt-get install -y nvidia-container-toolkit
+  sudo nvidia-ctk runtime configure --runtime=docker
+  sudo systemctl restart docker
+  ```
+
+- **Windows:** install the latest [NVIDIA driver](https://www.nvidia.com/Download/index.aspx) and [Docker Desktop](https://www.docker.com/products/docker-desktop/) with the WSL 2 backend. If Docker cannot see the GPU, run `wsl --update`, restart Windows, and start Docker Desktop again.
 
 Verify GPU access:
 
