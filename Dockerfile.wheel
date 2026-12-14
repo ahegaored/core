@@ -32,13 +32,13 @@ ARG SAGEATTN_REF=v2.2.0
 # and setup.py hardcodes --threads=8 inside each nvcc (8 ptxas/cicc per
 # invocation). NVCC_APPEND_FLAGS appends --threads=1 and nvcc keeps the last
 # occurrence of a repeated option, so every nvcc stays single-threaded -
-# MAX_JOBS is therefore the exact nvcc process count, and 4 on the 4-core
-# 16 GB hosted runner means one nvcc per core with no oversubscription.
-# If a build ever dies under memory pressure, drop to MAX_JOBS=2; never raise
-# it to 8, which revives the 32-thread storm. This image only builds when the
-# wheel's inputs change.
+# MAX_JOBS is therefore the exact nvcc process count. This builds on a
+# private-repo hosted runner: 2 vCPU, 8 GB RAM, 14 GB SSD (the workflow
+# reclaims preinstalled SDKs first). 2 keeps one nvcc per core without
+# exhausting memory; never raise it to 8, which revives the 32-thread storm.
+# This image only builds when the wheel's inputs change.
 ENV TORCH_CUDA_ARCH_LIST="8.6;8.9;9.0;12.0+PTX" \
-    MAX_JOBS=4 \
+    MAX_JOBS=2 \
     NVCC_APPEND_FLAGS="--threads=1" \
     CUDA_HOME=/usr/local/cuda-12.9 \
     LIBRARY_PATH=/usr/local/cuda-12.9/lib64/stubs \

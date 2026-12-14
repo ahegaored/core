@@ -25,7 +25,10 @@ concurrency:
 jobs:
   wheel:
     if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
-    runs-on: ubuntu-latest
+    # Private repos get a 2 vCPU / 8 GB / 14 GB standard runner. The image
+    # alone takes most of that disk, so the job reclaims preinstalled SDKs
+    # below before pulling it.
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
@@ -60,9 +63,27 @@ jobs:
             echo "exists=false" >> "${GITHUB_OUTPUT}"
           fi
 
+      - name: Reclaim runner disk before pulling the image
+        if: steps.existing.outputs.exists == 'false'
+        run: |
+          echo "cores: $(nproc)"
+          free -h
+          df -h /
+          sudo rm -rf \
+            /usr/local/lib/android \
+            /usr/share/dotnet \
+            /opt/ghc \
+            /opt/hostedtoolcache/CodeQL \
+            /usr/local/share/boost \
+            /usr/local/share/powershell \
+            /opt/microsoft \
+            /opt/google
+          sudo docker image prune --all --force
+          df -h /
+
       - name: Build the wheel image
         if: steps.existing.outputs.exists == 'false'
-        run: docker build --file Dockerfile.wheel --tag wheel-builder .
+        run: docker build --progress=plain --file Dockerfile.wheel --tag wheel-builder .
 
       - name: Extract and checksum the wheel
         id: extract
