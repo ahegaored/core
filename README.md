@@ -20,7 +20,7 @@ Core comes with three workflows.
 
 ## Getting started
 
-For all three workflows, we recommend an NVIDIA GPU with at least 32 GB of VRAM and 90 GB of free space in `/workspace`.
+For all three workflows, it's recommended to use an NVIDIA GPU with at least 32 GB of VRAM and 90 GB of free space in `/workspace`.
 
 ### Running locally
 
