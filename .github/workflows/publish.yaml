@@ -3,11 +3,11 @@ name: Publish Image
 on:
   push:
     branches: [main]
-    tags: ['v*']
+    tags: ["v*"]
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
   packages: write
 
 concurrency:
@@ -22,6 +22,52 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           persist-credentials: false
+
+      - name: Verify the tag matches package.json
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          expected="$(node -p "require('./package.json').version")"
+          tag="${GITHUB_REF_NAME#v}"
+          if [[ "${tag}" != "${expected}" ]]; then
+            echo "::error::Tag ${GITHUB_REF_NAME} does not match package.json version ${expected}"
+            exit 1
+          fi
+
+      - name: Validate the model manifest
+        run: |
+          entries=0
+          errors=0
+          seen=""
+          while IFS='|' read -r path bytes sha256 || [[ -n "${path}" ]]; do
+            [[ -z "${path}" || "${path}" == \#* ]] && continue
+            entries=$((entries + 1))
+            if [[ ! "${bytes}" =~ ^[0-9]+$ ]]; then
+              echo "::error::${path}: byte count is not a number: ${bytes:-<missing>}"
+              errors=$((errors + 1))
+              continue
+            fi
+            if [[ ! "${sha256}" =~ ^[0-9a-f]{64}$ ]]; then
+              echo "::error::${path}: SHA-256 is not 64 hex characters: ${sha256:-<missing>}"
+              errors=$((errors + 1))
+              continue
+            fi
+            case "${path}" in
+              /*|*..*)
+                echo "::error::${path}: unsafe model path"
+                errors=$((errors + 1))
+                ;;
+            esac
+            if printf '%s' "${seen}" | grep -qFx "${path}"; then
+              echo "::error::${path}: listed more than once"
+              errors=$((errors + 1))
+            fi
+            seen+="${path}"$'\n'
+          done < model-manifest.txt
+          if ((errors)); then
+            echo "::error::${errors} invalid manifest entr(y/ies)"
+            exit 1
+          fi
+          echo "Validated ${entries} model manifest entries."
 
       - name: Free disk space for CUDA
         run: |
@@ -60,3 +106,9 @@ jobs:
           tags: ${{ steps.image-tags.outputs.tags }}
           cache-from: type=gha
           cache-to: type=gha,mode=max,ignore-error=true
+
+      - name: Create the GitHub release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "${GITHUB_REF_NAME}" --verify-tag --generate-notes
