@@ -20,7 +20,13 @@ Core comes with three workflows.
 
 ## Getting started
 
-For all three workflows, it's recommended to use an NVIDIA GPU with at least 32 GB of VRAM and 90 GB of free space in `/workspace`.
+Hardware requirements depend on the workflows in use:
+
+| Workflows | NVIDIA GPU memory | Free space in `/workspace` |
+| --- | --- | --- |
+| Text to image or image to image | 16 GB | 30 GB |
+| Image to video | 32 GB | 60 GB |
+| All three | 32 GB | 90 GB |
 
 ### Running locally
 
@@ -72,7 +78,7 @@ docker rm -f comfyui
 ### Running on RunPod
 
 1. Create a [custom Pod template](https://docs.runpod.io/pods/templates/create-custom-template) with `ghcr.io/ahegaored/core:latest`.
-2. Mount persistent storage at `/workspace` and set both environment variables using RunPod secrets.
+2. Mount persistent storage at `/workspace`, sized per the table above, and set both environment variables using RunPod secrets.
 3. Expose HTTP port `8188` and deploy the Pod. Once ComfyUI starts, open **Connect** and select port `8188`.
 
 ---
