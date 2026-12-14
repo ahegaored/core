@@ -33,7 +33,7 @@ Hardware requirements depend on the workflows in use:
 Install Docker with NVIDIA GPU support:
 
 > [!NOTE]
-> Only the steps for one operating system are needed — Linux or Windows, not both.
+> Only the steps for one operating system are needed: Linux or Windows, not both.
 
 - **Linux:** install [Docker Engine](https://docs.docker.com/engine/install/) and the [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html):
 
