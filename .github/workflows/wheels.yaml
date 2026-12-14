@@ -1,0 +1,107 @@
+name: Build Wheel
+
+# The SageAttention wheel is a pure function of four inputs: the SageAttention
+# ref, the torch/Python ABI (PYTORCH_IMAGE plus pytorch-constraints.txt), the
+# CUDA toolkit, and the arch list. It therefore only builds when one of those
+# changes; Dockerfile installs the result pinned by hash and never compiles.
+# Re-running with the same inputs is a no-op: the release already exists.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "Dockerfile.wheel"
+      - "pytorch-constraints.txt"
+      - ".github/workflows/wheels.yaml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: wheels-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  wheel:
+    if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+
+      - name: Derive the wheel release tag from its inputs
+        id: meta
+        run: |
+          sage_ref="$(grep '^ARG SAGEATTN_REF=' Dockerfile.wheel | cut -d= -f2)"
+          pytorch_image="$(grep '^ARG PYTORCH_IMAGE=' Dockerfile.wheel | cut -d= -f2)"
+          torch="$(grep '^torch==' pytorch-constraints.txt | cut -d= -f3 | cut -d+ -f1)"
+          cuda="$(grep -oE 'cuda[0-9]+\.[0-9]+' <<< "${pytorch_image}" | head -n1 | tr -d 'cuda.')"
+          sage_version="${sage_ref#v}"
+          echo "tag=sageattention-${sage_version}-torch${torch}-cu${cuda}" >> "${GITHUB_OUTPUT}"
+          {
+            echo "sage_ref=${sage_ref}"
+            echo "pytorch_image=${pytorch_image}"
+            echo "torch=${torch}"
+            echo "cuda=${cuda}"
+          } >> "${GITHUB_OUTPUT}"
+
+      - name: Skip when the wheel release already exists
+        id: existing
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.meta.outputs.tag }}
+        run: |
+          if gh release view "${TAG}" > /dev/null 2>&1; then
+            echo "exists=true" >> "${GITHUB_OUTPUT}"
+            echo "Release ${TAG} already exists; delete it to force a rebuild."
+          else
+            echo "exists=false" >> "${GITHUB_OUTPUT}"
+          fi
+
+      - name: Build the wheel image
+        if: steps.existing.outputs.exists == 'false'
+        run: docker build --file Dockerfile.wheel --tag wheel-builder .
+
+      - name: Extract and checksum the wheel
+        id: extract
+        if: steps.existing.outputs.exists == 'false'
+        run: |
+          mkdir wheel
+          container="$(docker create wheel-builder)"
+          docker cp "${container}:/wheels/." wheel/
+          docker rm --force "${container}" > /dev/null
+          wheel="$(ls wheel/*.whl)"
+          echo "wheel=${wheel}" >> "${GITHUB_OUTPUT}"
+          sha256sum "${wheel}" > "${wheel}.sha256"
+          cat "${wheel}.sha256"
+
+      - name: Create the wheel release
+        if: steps.existing.outputs.exists == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.meta.outputs.tag }}
+          SAGE_REF: ${{ steps.meta.outputs.sage_ref }}
+          PYTORCH_IMAGE: ${{ steps.meta.outputs.pytorch_image }}
+          TORCH: ${{ steps.meta.outputs.torch }}
+          CUDA: ${{ steps.meta.outputs.cuda }}
+          WHEEL: ${{ steps.extract.outputs.wheel }}
+        run: |
+          {
+            echo "SageAttention wheel built from:"
+            echo ""
+            echo "- SageAttention: \`${SAGE_REF}\`"
+            echo "- Torch: \`${TORCH}\` (\`${PYTORCH_IMAGE}\`)"
+            echo "- CUDA toolkit: \`${CUDA}\`"
+            echo ""
+            echo "Install it hash-pinned; see \`sageattention-requirements.txt\`:"
+            echo '```'
+            cat "${WHEEL}.sha256"
+            echo '```'
+          } > release-notes.md
+          gh release create "${TAG}" \
+            --target "${GITHUB_SHA}" \
+            --title "${TAG}" \
+            --notes-file release-notes.md \
+            "${WHEEL}" "${WHEEL}.sha256"

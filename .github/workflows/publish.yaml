@@ -73,6 +73,19 @@ jobs:
           fi
           echo "Validated ${entries} model manifest entries."
 
+      - name: Verify the pinned SageAttention wheel is published
+        run: |
+          url="$(grep -oE 'https://[^[:space:]\\]+' sageattention-requirements.txt | head -n1)"
+          if [[ -z "${url}" ]]; then
+            echo "::error::sageattention-requirements.txt contains no wheel URL."
+            exit 1
+          fi
+          if ! curl --fail --silent --show-error --location --head --output /dev/null "${url}"; then
+            echo "::error::The pinned SageAttention wheel is not downloadable: ${url}"
+            echo "::error::Run the Build Wheel workflow first, then pin its hash in sageattention-requirements.txt."
+            exit 1
+          fi
+
       - name: Free disk space for CUDA
         run: |
           sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc
