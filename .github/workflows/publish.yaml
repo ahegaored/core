@@ -1,0 +1,163 @@
+name: Publish Image
+
+# Every push to main cuts a patch release: bump package.json, commit, tag
+# vX.Y.Z, push both, publish the image, and create a GitHub release.
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+  packages: write
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      sha: ${{ steps.version.outputs.sha }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24.10.0
+
+      - name: Bump the patch version on main
+        id: version
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin main
+          git reset --hard origin/main
+          npm version patch --message "chore(release): %s [skip ci]"
+          version="$(node -p 'require("./package.json").version')"
+          echo "version=${version}" >> "${GITHUB_OUTPUT}"
+          echo "sha=$(git rev-parse HEAD)" >> "${GITHUB_OUTPUT}"
+          echo "Released v${version}"
+
+      - name: Push the release commit and tag
+        run: git push --follow-tags origin HEAD:main
+
+  publish:
+    needs: release
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ needs.release.outputs.sha }}
+          persist-credentials: false
+
+      - name: Validate the model manifest
+        run: |
+          entries=0
+          errors=0
+          seen=""
+          while IFS='|' read -r path bytes sha256 || [[ -n "${path}" ]]; do
+            [[ -z "${path}" || "${path}" == \#* ]] && continue
+            entries=$((entries + 1))
+            if [[ ! "${bytes}" =~ ^[0-9]+$ ]]; then
+              echo "::error::${path}: byte count is not a number: ${bytes:-<missing>}"
+              errors=$((errors + 1))
+              continue
+            fi
+            if [[ ! "${sha256}" =~ ^[0-9a-f]{64}$ ]]; then
+              echo "::error::${path}: SHA-256 is not 64 hex characters: ${sha256:-<missing>}"
+              errors=$((errors + 1))
+              continue
+            fi
+            case "${path}" in
+              /*|*..*)
+                echo "::error::${path}: unsafe model path"
+                errors=$((errors + 1))
+                ;;
+            esac
+            if printf '%s' "${seen}" | grep -qFx "${path}"; then
+              echo "::error::${path}: listed more than once"
+              errors=$((errors + 1))
+            fi
+            seen+="${path}"$'\n'
+          done < model-manifest.txt
+          if ((errors)); then
+            echo "::error::${errors} invalid manifest entr(y/ies)"
+            exit 1
+          fi
+          echo "Validated ${entries} model manifest entries."
+
+      - name: Verify the pinned SageAttention wheel is published
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          url="$(grep -oE 'https://[^[:space:]\\]+' sageattention-requirements.txt | head -n1)"
+          if [[ -z "${url}" ]]; then
+            echo "::error::sageattention-requirements.txt contains no wheel URL."
+            exit 1
+          fi
+          # The release sits in this private repo, so an anonymous request
+          # cannot see it. Ask the API instead, and require the pinned hash to
+          # equal the digest GitHub computed for the uploaded asset.
+          tag="$(sed -E 's#^.*/releases/download/([^/]+)/.*$#\1#' <<< "${url}")"
+          asset="$(basename "${url}")"
+          pinned="$(grep -oE 'sha256:[0-9a-f]{64}' sageattention-requirements.txt | head -n1)"
+          published="$(gh api "repos/${GITHUB_REPOSITORY}/releases/tags/${tag}" \
+            --jq ".assets[] | select(.name == \"${asset}\") | .digest" 2>/dev/null || true)"
+          if [[ "${published}" != "${pinned}" ]]; then
+            echo "::error::The pinned SageAttention wheel is not published: ${url}"
+            echo "::error::Pinned ${pinned:-<no hash>}, published ${published:-<no asset>}."
+            echo "::error::Run the Build Wheel workflow first, then pin its hash in sageattention-requirements.txt."
+            exit 1
+          fi
+
+      - name: Free disk space for CUDA
+        run: |
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc
+          sudo docker image prune --all --force
+          df -h /
+
+      - uses: docker/setup-buildx-action@b5ca514318bd6ebac0fb2aedd5d36ec1b5c232a2
+
+      - uses: docker/login-action@74a5d142397b4f367a81961eba4e8cd7edddf772
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: docker/build-push-action@14487ce63c7a62a4a324b0bfb37086795e31c6c1
+        with:
+          context: .
+          platforms: linux/amd64
+          # The wheel release lives in this private repo; BuildKit mounts the
+          # token only while the Dockerfile downloads and verifies the wheel.
+          secrets: github_token=${{ secrets.GITHUB_TOKEN }}
+          push: true
+          tags: |
+            ghcr.io/${{ github.repository }}:${{ needs.release.outputs.version }}
+            ghcr.io/${{ github.repository }}:latest
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.revision=${{ needs.release.outputs.sha }}
+            org.opencontainers.image.version=${{ needs.release.outputs.version }}
+          # The GHA cache caps at 10 GB per repo, which a CUDA build cache
+          # blows through and then evicts, forcing full cold rebuilds. The
+          # registry has no such cap and is shared across builds; prune the
+          # :buildcache tag occasionally to reclaim space.
+          cache-from: type=registry,ref=ghcr.io/${{ github.repository }}:buildcache
+          cache-to: type=registry,ref=ghcr.io/${{ github.repository }}:buildcache,mode=max,ignore-error=true
+
+      - name: Create the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="v${{ needs.release.outputs.version }}"
+          if gh release view "${tag}" >/dev/null 2>&1; then
+            echo "Release ${tag} already exists."
+          else
+            gh release create "${tag}" --verify-tag --generate-notes
+          fi
