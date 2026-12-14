@@ -107,15 +107,17 @@ ARG SAGEATTN_REF=v2.2.0
 # (not on spaces like torch does) - with spaces the whole string parses as a
 # single arch and only _qattn_sm80/_fused get built.
 #
-# Concurrency: MAX_JOBS controls BOTH the extension-thread count and ninja -j
-# (threads x ninja jobs = up to 16 nvcc), and setup.py hardcodes --threads=8
-# inside each nvcc (8 more ptxas/cicc per invocation). On a 4-core/16 GB
-# hosted runner that oversubscription starves the runner agent entirely.
-# MAX_JOBS=1 keeps the build strictly serial - one cicc/ptxas at a time.
-# Slower, but it always completes; this only runs when the wheel needs
-# rebuilding.
+# Concurrency: MAX_JOBS controls BOTH the extension-thread count and ninja -j,
+# and setup.py hardcodes --threads=8 inside each nvcc (8 ptxas/cicc per
+# invocation). NVCC_APPEND_FLAGS appends --threads=1 and nvcc keeps the last
+# occurrence of a repeated option, so every nvcc stays single-threaded -
+# MAX_JOBS is therefore the exact nvcc process count, and 4 on the 4-core
+# 16 GB hosted runner means one nvcc per core with no oversubscription.
+# If a build ever dies under memory pressure, drop to MAX_JOBS=2; never raise
+# it to 8, which revives the 32-thread storm. This stage only runs when the
+# wheel needs rebuilding.
 ENV TORCH_CUDA_ARCH_LIST="8.6;8.9;9.0;12.0+PTX" \
-    MAX_JOBS=1 \
+    MAX_JOBS=4 \
     NVCC_APPEND_FLAGS="--threads=1" \
     CUDA_HOME=/usr/local/cuda-12.9 \
     LIBRARY_PATH=/usr/local/cuda-12.9/lib64/stubs \

@@ -4,6 +4,10 @@ on:
   push:
     branches: [main]
     tags: ["v*"]
+    paths-ignore:
+      - "README.md"
+      - "docs/**"
+      - "LICENSE"
   workflow_dispatch:
 
 permissions:
@@ -104,8 +108,12 @@ jobs:
           platforms: linux/amd64
           push: true
           tags: ${{ steps.image-tags.outputs.tags }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max,ignore-error=true
+          # The GHA cache caps at 10 GB per repo, which a CUDA build cache
+          # blows through and then evicts, forcing full cold rebuilds. The
+          # registry has no such cap and is shared across main and tag builds;
+          # prune the :buildcache tag occasionally to reclaim space.
+          cache-from: type=registry,ref=ghcr.io/${{ github.repository }}:buildcache
+          cache-to: type=registry,ref=ghcr.io/${{ github.repository }}:buildcache,mode=max,ignore-error=true
 
       - name: Create the GitHub release
         if: startsWith(github.ref, 'refs/tags/v')
