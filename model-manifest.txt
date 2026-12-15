@@ -1,4 +1,3 @@
-# Relative path under /workspace/models | exact bytes | SHA-256 for provisioning
 diffusion_models/ahegao_red_t2i_unet.safetensors|13492686496|8e4eeda70dd5037ab1ba2bef6b417f9f901e26093117cf397f741fc1fdaaf3f1
 loras/ahegao_red_t2i_lora_1.safetensors|1562410296|1815c6ac01216ad62f8dd17edab7c1fd31edf16c1b11434317123bae60e33257
 loras/ahegao_red_t2i_lora_2.safetensors|228587720|dfd67eb881bec4caeb9409e5b7c127adcb9fb724e6007e1e77165af51e6f908d

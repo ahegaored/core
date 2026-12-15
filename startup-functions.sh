@@ -1,7 +1,5 @@
 #!/usr/bin/env bash
 
-# Logging
-
 log() {
     printf '[comfyui] %s\n' "$*"
 }
@@ -9,8 +7,6 @@ log() {
 model_log() {
     printf '[models] %s\n' "$*"
 }
-
-# Persistent workspace
 
 prepare_workspace() {
     pin_dns_resolvers
@@ -29,9 +25,6 @@ prepare_workspace() {
     setup_model_tree
 }
 
-# Some RunPod host nodes hand out resolvers that fail or filter specific
-# domains, which aborts model provisioning on every boot. Pin public
-# resolvers unconditionally before any downloads; harmless on healthy hosts.
 pin_dns_resolvers() {
     if printf 'nameserver 1.1.1.1\nnameserver 8.8.8.8\n' > /etc/resolv.conf 2>/dev/null; then
         log "DNS: pinned /etc/resolv.conf to 1.1.1.1, 8.8.8.8"
@@ -40,8 +33,6 @@ pin_dns_resolvers() {
     fi
 }
 
-# Product defaults for first boot on a fresh volume. Written only when the
-# user has not expressed a preference, so customer choices always win.
 seed_default_settings() {
     local settings_dir="${user_dir}/default"
     local settings_file="${settings_dir}/comfy.settings.json"
@@ -59,8 +50,8 @@ except (FileNotFoundError, json.JSONDecodeError):
     settings = {}
 
 defaults = {
-    "Comfy.VueNodes.Enabled": True,  # Modern Node Design (Nodes 2.0)
-    "Comfy.LinkRenderMode": 0,       # Link Render Mode: Straight
+    "Comfy.VueNodes.Enabled": True,
+    "Comfy.LinkRenderMode": 0,
 }
 if any(key not in settings for key in defaults):
     for key, value in defaults.items():
@@ -72,9 +63,6 @@ if any(key not in settings for key in defaults):
 PY
 }
 
-# Surface the shipped workflows in ComfyUI's "Workflows" browser, which
-# lists files under <user directory>/default/workflows. Copied on every
-# boot so image updates propagate; customers should Save As before editing.
 seed_workflows() {
     local workflows_dir="${user_dir}/default/workflows"
     mkdir -p "${workflows_dir}"
@@ -86,9 +74,6 @@ seed_workflows() {
     done
 }
 
-# ComfyUI resolves model files under ${app_dir}/models/<type>/<file>. The whole
-# tree is symlinked from the persistent volume, where boot-time provisioning
-# downloads and SHA-256 verifies every required model.
 setup_model_tree() {
     local comfyui_models_dir="${app_dir}/models"
     if [[ ! -e "${comfyui_models_dir}" ]] && [[ ! -L "${comfyui_models_dir}" ]]; then
@@ -96,8 +81,6 @@ setup_model_tree() {
     fi
 }
 
-# Exact-size checks are deliberately cheap and detect files removed behind a
-# stale sentinel. The sentinel records compatibility with the current manifest.
 verify_models() {
     local expected_manifest_id ready_manifest_id=""
     local relative_path expected_bytes expected_sha256 path size
@@ -175,14 +158,11 @@ ensure_models() {
     models_provisioned_this_boot=1
 }
 
-# Launch and readiness
-
 launch_comfyui() {
     local comfyui_pid
     local readiness_started_at
 
     readiness_started_at="${boot_started_at}"
-    # Report ComfyUI launch time separately after a cold provisioning pass.
     if ((models_provisioned_this_boot)); then
         readiness_started_at="${SECONDS}"
     fi
@@ -190,7 +170,6 @@ launch_comfyui() {
     log "Starting immutable ComfyUI build $(head -n 1 "${build_commits_file}")"
     python main.py "${comfyui_launch_args[@]}" "$@" &
     comfyui_pid="$!"
-    # Expose the PID so the handler can detect a ComfyUI crash.
     printf '%s\n' "${comfyui_pid}" > /tmp/comfyui.pid
 
     while kill -0 "${comfyui_pid}" 2>/dev/null; do
@@ -206,8 +185,6 @@ launch_comfyui() {
             else
                 log "READY in $((SECONDS - boot_started_at))s on port ${comfyui_port}"
             fi
-            # Control returns to start-comfyui.sh, which execs the RunPod
-            # handler. ComfyUI keeps running in the background.
             return
         fi
 

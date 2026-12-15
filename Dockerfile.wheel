@@ -1,42 +1,11 @@
 # syntax=docker/dockerfile:1.7
 
-# Builds the SageAttention wheel that Dockerfile installs by hash. Run by
-# .github/workflows/wheels.yaml, and only when one of the inputs changes:
-# the SageAttention ref, the torch/Python ABI (PYTORCH_IMAGE, kept in sync
-# with the pin in Dockerfile), the CUDA toolkit, or the arch list. The wheel
-# lands on a GitHub release and is pinned in sageattention-requirements.txt.
-
 ARG PYTORCH_IMAGE=pytorch/pytorch:2.11.0-cuda12.8-cudnn9-runtime
 ARG TARGETPLATFORM=linux/amd64
 
 FROM --platform=${TARGETPLATFORM} ${PYTORCH_IMAGE}
 ARG SAGEATTN_REF=v2.2.0
 
-# The base image's python is Debian-managed (PEP 668) with torch baked into
-# system dist-packages; builder pip installs target that same interpreter.
-# Torch's CUDA headers (ATen/cuda/CUDAContext.h) include cublas/cusparse/
-# cusolver headers that live in the pip nvidia wheels rather than
-# $CUDA_HOME/include, so point both compilers at them.
-#
-# Arch matrix: native SASS for Ampere (sm_86), Ada (sm_89), Hopper (sm_90a)
-# and Blackwell (sm_120), plus compute_120 PTX - Blackwell pods report
-# sm_120 or sm_121, and the PTX covers sm_121 via driver JIT. The KJNodes
-# MiniMax H3 memory-efficient Sage patch only takes its compiled-kernel path
-# on Blackwell, which is why this matters here and not on Ada/Hopper.
-#
-# NOTE: SageAttention's setup.py splits TORCH_CUDA_ARCH_LIST on ';' only
-# (not on spaces like torch does) - with spaces the whole string parses as a
-# single arch and only _qattn_sm80/_fused get built.
-#
-# Concurrency: MAX_JOBS controls BOTH the extension-thread count and ninja -j,
-# and setup.py hardcodes --threads=8 inside each nvcc (8 ptxas/cicc per
-# invocation). NVCC_APPEND_FLAGS appends --threads=1 and nvcc keeps the last
-# occurrence of a repeated option, so every nvcc stays single-threaded -
-# MAX_JOBS is therefore the exact nvcc process count. This builds on a
-# private-repo hosted runner: 2 vCPU, 8 GB RAM, 14 GB SSD (the workflow
-# reclaims preinstalled SDKs first). 2 keeps one nvcc per core without
-# exhausting memory; never raise it to 8, which revives the 32-thread storm.
-# This image only builds when the wheel's inputs change.
 ENV TORCH_CUDA_ARCH_LIST="8.6;8.9;9.0;12.0+PTX" \
     MAX_JOBS=2 \
     NVCC_APPEND_FLAGS="--threads=1" \
@@ -72,11 +41,6 @@ RUN . /etc/os-release \
     && python -m pip install --no-cache-dir packaging ninja wheel \
     && git clone --depth 1 --branch "${SAGEATTN_REF}" https://github.com/thu-ml/SageAttention.git /tmp/SageAttention
 
-# setup.py shares one gencode list across every extension, so the Hopper-only
-# _qattn_sm90 sources (inline wgmma PTX, unguarded for older arches) get
-# compiled for compute_86/89/120 too and ptxas rejects them. Give that
-# extension its own compute_90a-only gencode list; the module only ever loads
-# on Hopper.
 RUN python - <<'PATCH'
 import pathlib
 p = pathlib.Path("/tmp/SageAttention/setup.py")
@@ -106,9 +70,6 @@ p.write_text(s.replace(old, new, 1))
 print("patched setup.py: _qattn_sm90 builds for compute_90a only")
 PATCH
 
-# Build the wheel, then verify it before shipping: all four compiled modules
-# present, per-module arch SASS present, and every .so linked against the
-# libcudart.so.12 that torch ships.
 RUN python -m pip wheel --no-deps --no-build-isolation --wheel-dir /wheels /tmp/SageAttention \
     && python - <<'CHECK'
 import glob, subprocess, sys, zipfile
@@ -120,8 +81,6 @@ missing = [m for m in ("_qattn_sm80", "_qattn_sm89", "_qattn_sm90", "_fused")
            if not any(n.startswith(f"sageattention/{m}.") for n in names)]
 if missing:
     sys.exit(f"wheel is missing compiled modules: {missing}")
-# Arch expectations per module: the Blackwell-serving modules must carry
-# sm_120 SASS, the Hopper-only module must carry sm_90a.
 required = {
     "_qattn_sm80": ["sm_86", "sm_89", "sm_120"],
     "_qattn_sm89": ["sm_89", "sm_120"],

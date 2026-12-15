@@ -20,8 +20,6 @@ ENV DEBIAN_FRONTEND=noninteractive \
     PATH=/opt/venv/bin:${PATH} \
     PYTORCH_CUDA_VERSION=12.8
 
-# Deliberately does not purge git/build-essential here: per-artefact overlays
-# need them to clone their extra node packs, and the last thin stage purges.
 RUN apt-get update \
     && apt-get install --yes --no-install-recommends \
         aria2 \
@@ -83,11 +81,6 @@ FROM comfy-base
 ARG KJNODES_REPO=https://github.com/kijai/ComfyUI-KJNodes.git
 ARG KJNODES_REF=35e5956193769d18a13136cdedb73a36a05c73e6
 
-# The wheel release sits in this private repo, so the download needs the
-# workflow token. Mount it as a BuildKit secret (never a layer), resolve the
-# asset through the API (the web URL is not token-authenticated), and check
-# the bytes against the pinned hash before pip sees the file. The token is
-# only used for the two API hops; the signed asset URL downloads without it.
 RUN --mount=type=secret,id=github_token \
     url="$(grep -oE 'https://[^[:space:]\\]+' /opt/sageattention-requirements.txt | head -n1)" \
     && hash="$(grep -oE 'sha256:[0-9a-f]{64}' /opt/sageattention-requirements.txt | head -n1 | cut -d: -f2)" \

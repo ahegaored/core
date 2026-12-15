@@ -1,8 +1,5 @@
 name: Publish Image
 
-# Every push to main cuts a patch release: bump package.json, commit, tag
-# vX.Y.Z, push both, publish the image, and create a GitHub release.
-
 on:
   push:
     branches: [main]
@@ -100,9 +97,6 @@ jobs:
             echo "::error::sageattention-requirements.txt contains no wheel URL."
             exit 1
           fi
-          # The release sits in this private repo, so an anonymous request
-          # cannot see it. Ask the API instead, and require the pinned hash to
-          # equal the digest GitHub computed for the uploaded asset.
           tag="$(sed -E 's#^.*/releases/download/([^/]+)/.*$#\1#' <<< "${url}")"
           asset="$(basename "${url}")"
           pinned="$(grep -oE 'sha256:[0-9a-f]{64}' sageattention-requirements.txt | head -n1)"
@@ -133,8 +127,6 @@ jobs:
         with:
           context: .
           platforms: linux/amd64
-          # The wheel release lives in this private repo; BuildKit mounts the
-          # token only while the Dockerfile downloads and verifies the wheel.
           secrets: github_token=${{ secrets.GITHUB_TOKEN }}
           push: true
           tags: |
@@ -144,10 +136,6 @@ jobs:
             org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
             org.opencontainers.image.revision=${{ needs.release.outputs.sha }}
             org.opencontainers.image.version=${{ needs.release.outputs.version }}
-          # The GHA cache caps at 10 GB per repo, which a CUDA build cache
-          # blows through and then evicts, forcing full cold rebuilds. The
-          # registry has no such cap and is shared across builds; prune the
-          # :buildcache tag occasionally to reclaim space.
           cache-from: type=registry,ref=ghcr.io/${{ github.repository }}:buildcache
           cache-to: type=registry,ref=ghcr.io/${{ github.repository }}:buildcache,mode=max,ignore-error=true
 

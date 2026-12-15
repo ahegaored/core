@@ -1,4 +1,3 @@
-# Relative path under /workspace/models | source URL without credentials | source type
 diffusion_models/ahegao_red_t2i_unet.safetensors|https://huggingface.co/Comfy-Org/Krea-2/resolve/main/diffusion_models/krea2_turbo_int8_convrot.safetensors|provider_1
 loras/ahegao_red_t2i_lora_1.safetensors|https://civitai.red/api/download/models/3070702?fileId=2949534|provider_2
 loras/ahegao_red_t2i_lora_2.safetensors|https://civitai.red/api/download/models/3084537?fileId=2963911|provider_2

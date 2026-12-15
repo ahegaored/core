@@ -7,9 +7,6 @@ readonly sources_b64="${MODEL_SOURCES:-/opt/sources.b64}"
 readonly download_concurrency="3"
 readonly download_connections="4"
 readonly download_split_size="8M"
-# Attempts per file within one boot. Each attempt resolves a fresh delivery
-# URL, so provider-side throttling or an expired signature recovers without
-# waiting for the next pod start.
 readonly download_attempts="4"
 readonly download_retry_base_delay="10"
 readonly verify_sha256="true"
@@ -75,12 +72,6 @@ verify_download() {
     fi
 }
 
-# Upstream providers authenticate the first request with a Bearer token,
-# then redirect to a pre-signed delivery URL whose signature covers
-# only the Host header. Delivery hosts reject requests that combine query
-# string credentials with an Authorization header, and aria2 replays custom
-# headers across redirects. So the token is sent here, on the resolve hop
-# only, and the returned signed URL is fetched without any headers.
 resolve_authenticated_redirect() {
     local relative_path="$1"
     local source_url="$2"
@@ -112,9 +103,6 @@ resolve_authenticated_redirect() {
     printf '%s\n' "${location}"
 }
 
-# Shared transfer engine: multi-connection, resumable download of url into
-# the partial file. Runs fully quiet so transfer endpoints never appear in
-# pod logs. Caller owns verification and the final move.
 aria2_transfer() {
     local relative_path="$1"
     local url="$2"
@@ -153,7 +141,6 @@ aria2_transfer() {
         ok=1
     fi
     rm -f -- "${aria_input}"
-    # Never leave control files behind: they embed the transfer endpoint.
     rm -f -- "${partial}.aria2"
     trap - EXIT
     if ((ok)); then
@@ -176,11 +163,6 @@ fetch_remote_file() {
         return 1
     fi
 
-    # After a failed multi-connection attempt, retry with a single
-    # connection. Parallel range requests can produce a reassembled file
-    # that passes the byte-count check but fails SHA-256 when the CDN
-    # serves inconsistent content across edges. A single sequential
-    # request avoids this entirely.
     try_single_connection_fallback() {
         local src_url="$1"
         local tok="$2"
@@ -210,8 +192,6 @@ fetch_remote_file() {
                 model_log "Complete: ${relative_path}"
                 return 0
             fi
-            # Transfer failed or produced a corrupted file. Retry with a
-            # fresh URL and a single connection before counting the attempt.
             try_single_connection_fallback "${source_url}" "${token}" && {
                 mv -f -- "${partial}" "${target}"
                 model_log "Complete: ${relative_path}"
@@ -260,7 +240,6 @@ if [[ ! -r "${sources_b64}" ]]; then
     exit 1
 fi
 
-# The encoded source list exists only in memory during parsing.
 sources_tmp="$(mktemp)"
 chmod 0600 "${sources_tmp}"
 base64 -d "${sources_b64}" > "${sources_tmp}" 2>/dev/null || {
