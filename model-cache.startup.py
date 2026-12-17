@@ -1,5 +1,3 @@
-"""Warm RunPod's model cache without delaying the ComfyUI listener."""
-
 import hashlib
 import json
 import os
@@ -12,7 +10,6 @@ from concurrent.futures import ThreadPoolExecutor
 
 
 def copy_verified(source, target, digest, cache):
-    # Only publish complete models. The workspace remains the fallback.
     checksum = hashlib.sha256()
     with tempfile.TemporaryDirectory(dir=cache) as staging:
         tmp = Path(staging) / source.name
@@ -66,8 +63,6 @@ def main(manifest, root, config):
             paths = {folder: str(cache / folder) for folder in folders}
             config.write_text(json.dumps({'local': {'is_default': True, **paths}}))
 
-    # Publish search paths before launch. ComfyUI falls back to /workspace
-    # for each file until the verified local copy appears.
     if os.fork():
         return
     print('[models] Warming', cache or 'OS page cache')

@@ -209,8 +209,6 @@ prepare_model_cache() {
 }
 
 reserve_excess_vram() {
-    # This process hosts all three workflows. Keep the mixed workload budget
-    # on larger devices and leave the normal system allowance on smaller cards.
     local total_mib
     total_mib="$(nvidia-smi --query-gpu=memory.total --format=csv,noheader,nounits 2>/dev/null)" || return 0
     [[ "${total_mib}" =~ ^[0-9]+$ ]] || return 0
