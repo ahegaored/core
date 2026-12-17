@@ -199,7 +199,7 @@ prepare_model_cache() {
     [[ -n "${RUNPOD_POD_ID:-}" ]] || return 0
     local config
     config=/opt/comfy-models.yaml
-    if python /opt/model-cache.startup.py "${model_manifest}" "${model_root}" "${config}"; then
+    if PYTHONPATH="${app_dir}${PYTHONPATH:+:${PYTHONPATH}}" python /opt/model-cache.startup.py "${model_manifest}" "${model_root}" "${config}"; then
         if [[ -s "${config}" ]]; then
             comfyui_launch_args+=(--extra-model-paths-config "${config}")
         fi

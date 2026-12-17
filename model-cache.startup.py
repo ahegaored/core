@@ -8,6 +8,8 @@ import tempfile
 import time
 from concurrent.futures import ThreadPoolExecutor
 
+from comfy.container_memory import available_ram
+
 
 def copy_verified(source, target, digest, cache):
     checksum = hashlib.sha256()
@@ -27,15 +29,10 @@ def warm(entry, root, cache):
     source = root / name
     start = time.monotonic()
     try:
-        if cache:
-            target = cache / name
-            if target.is_file() and target.stat().st_size == size:
-                return
-            copy_verified(source, target, digest, cache)
-        else:
-            with source.open('rb') as reader:
-                while reader.read(4 << 20):
-                    pass
+        target = cache / name
+        if target.is_file() and target.stat().st_size == size:
+            return
+        copy_verified(source, target, digest, cache)
         elapsed = max(time.monotonic() - start, 0.001)
         print(f'[models] Read {name} in {elapsed:.1f}s ({size / elapsed / 2**20:.1f} MiB/s)')
     except OSError as error:
@@ -63,10 +60,12 @@ def main(manifest, root, config):
             paths = {folder: str(cache / folder) for folder in folders}
             config.write_text(json.dumps({'local': {'is_default': True, **paths}}))
 
+    if not cache or not missing or available_ram() < missing + (8 << 30):
+        return
     if os.fork():
         return
-    print('[models] Warming', cache or 'OS page cache')
-    with ThreadPoolExecutor(max_workers=4) as pool:
+    print('[models] Warming', cache)
+    with ThreadPoolExecutor(max_workers=2) as pool:
         list(pool.map(lambda item: warm(item, root, cache),
                       sorted(entries, key=lambda e: -e[1])))
     print('[models] Background prefetch finished')

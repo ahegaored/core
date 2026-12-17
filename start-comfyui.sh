@@ -43,6 +43,7 @@ comfyui_launch_args=(
     --user-directory "${user_dir}"
     --database-url "sqlite:///${user_dir}/comfyui.db"
     --disable-auto-launch
+    --disable-pinned-memory
     --use-sage-attention
     --enable-manager
 )

@@ -1,0 +1,117 @@
+--- a/comfy/model_management.py
++++ b/comfy/model_management.py
+@@ -18,6 +18,7 @@
+ from __future__ import annotations
+ 
+ import psutil
++from comfy import container_memory
+ import logging
+ from enum import Enum
+ from comfy.cli_args import args, PerformanceFeature
+@@ -318,7 +319,7 @@
+         dev = get_torch_device()
+ 
+     if hasattr(dev, 'type') and (dev.type == 'cpu' or dev.type == 'mps'):
+-        mem_total = psutil.virtual_memory().total
++        mem_total = container_memory.total_ram()
+         mem_total_torch = mem_total
+     else:
+         if directml_enabled:
+@@ -361,7 +362,7 @@
+         return None
+ 
+ total_vram = get_total_memory(get_torch_device()) / (1024 * 1024)
+-total_ram = psutil.virtual_memory().total / (1024 * 1024)
++total_ram = container_memory.total_ram() / (1024 * 1024)
+ logging.info("Total VRAM {:0.0f} MB, total RAM {:0.0f} MB".format(total_vram, total_ram))
+ 
+ try:
+@@ -703,7 +704,7 @@
+         return False
+     if not WINDOWS:
+         return True
+-    if psutil.virtual_memory().available < WINDOWS_PIN_EVICTION_EMERGENCY_AVAILABLE:
++    if container_memory.available_ram() < WINDOWS_PIN_EVICTION_EMERGENCY_AVAILABLE:
+         return True
+     try:
+         return psutil.swap_memory().percent >= WINDOWS_PIN_EVICTION_SWAP_PERCENT
+@@ -717,7 +718,7 @@
+     if args.fast_disk:
+         shortfall = TOTAL_PINNED_MEMORY + size - MAX_PINNED_MEMORY
+     else:
+-        shortfall = size + max(comfy.memory_management.RAM_CACHE_HEADROOM / 2, 2048 * 1024 ** 2) - psutil.virtual_memory().available
++        shortfall = size + max(comfy.memory_management.RAM_CACHE_HEADROOM / 2, 2048 * 1024 ** 2) - container_memory.available_ram()
+     if shortfall <= 0:
+         return True
+ 
+@@ -1751,7 +1752,7 @@
+         dev = get_torch_device()
+ 
+     if hasattr(dev, 'type') and (dev.type == 'cpu' or dev.type == 'mps'):
+-        mem_free_total = psutil.virtual_memory().available
++        mem_free_total = container_memory.available_ram()
+         mem_free_torch = mem_free_total
+     else:
+         if directml_enabled:
+--- a/execution.py
++++ b/execution.py
+@@ -2,7 +2,7 @@
+ import heapq
+ import inspect
+ import logging
+-import psutil
++from comfy import container_memory
+ import sys
+ import threading
+ import time
+@@ -798,7 +798,7 @@
+ 
+                     if self.cache_type == CacheType.RAM_PRESSURE:
+                         ram_release_callback(ram_inactive_headroom)
+-                        ram_shortfall = ram_headroom - psutil.virtual_memory().available
++                        ram_shortfall = ram_headroom - container_memory.available_ram()
+                         if ram_shortfall > 0:
+                             freed = ram_release_callback(ram_headroom, free_active=True, min_entry_size=RAM_CACHE_LARGE_INTERMEDIATE)
+                             ram_shortfall -= freed
+--- a/main.py
++++ b/main.py
+@@ -376,6 +376,8 @@
+ 
+ 
+ def prompt_worker(q, server_instance):
++    from comfy.container_memory import constrained
++    last_video = None
+     current_time: float = 0.0
+     cache_ram = 0
+     cache_ram_inactive = 0
+@@ -417,6 +419,13 @@
+             for k in sensitive:
+                 extra_data[k] = sensitive[k]
+ 
++            video = any(node.get("class_type") == "MiniMaxH3ImageToVideo" for node in item[2].values())
++            if last_video is not None and video != last_video and constrained():
++                e.reset()
++                comfy.model_management.unload_all_models()
++                gc.collect()
++                comfy.model_management.soft_empty_cache()
++            last_video = video
+             asset_seeder.pause()
+             e.execute(item[2], prompt_id, extra_data, item[4])
+ 
+--- a/server.py
++++ b/server.py
+@@ -1128,6 +1128,14 @@
+                         if sensitive_val in extra_data:
+                             sensitive[sensitive_val] = extra_data.pop(sensitive_val)
+                     extra_data["create_time"] = int(time.time() * 1000)  # timestamp in milliseconds
++                    if client_prompt_id is not None:
++                        running, pending = self.prompt_queue.get_current_queue_volatile()
++                        for existing in running + pending:
++                            if existing[1] == prompt_id:
++                                return web.json_response({"prompt_id": prompt_id, "number": existing[0], "node_errors": {}})
++                        history = self.prompt_queue.get_history(prompt_id=prompt_id)
++                        if prompt_id in history:
++                            return web.json_response({"prompt_id": prompt_id, "number": history[prompt_id]["prompt"][0], "node_errors": {}})
+                     self.prompt_queue.put((number, prompt_id, prompt, extra_data, outputs_to_execute, sensitive))
+                     response = {"prompt_id": prompt_id, "number": number, "node_errors": valid[3]}
+                     return web.json_response(response)

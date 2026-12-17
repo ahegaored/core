@@ -114,6 +114,9 @@ RUN --mount=type=secret,id=github_token \
         --no-deps \
     && python -c 'import sageattention'
 
+COPY container-memory.runtime.py /opt/ComfyUI/comfy/container_memory.py
+RUN --mount=type=bind,source=comfyui.patch,target=/tmp/comfyui.patch git apply /tmp/comfyui.patch
+
 COPY model-manifest.txt /opt/model-manifest.txt
 RUN --mount=type=bind,source=model-sources.txt,target=/tmp/model-sources.txt \
     base64 -w 0 /tmp/model-sources.txt > /opt/sources.b64
