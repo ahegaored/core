@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
     paths:
-      - "Dockerfile.wheel"
+      - "Dockerfile"
       - "pytorch-constraints.txt"
       - ".github/workflows/wheels.yaml"
   workflow_dispatch:
@@ -28,8 +28,8 @@ jobs:
       - name: Derive the wheel release tag from its inputs
         id: meta
         run: |
-          sage_ref="$(grep '^ARG SAGEATTN_REF=' Dockerfile.wheel | cut -d= -f2)"
-          pytorch_image="$(grep '^ARG PYTORCH_IMAGE=' Dockerfile.wheel | cut -d= -f2)"
+          sage_ref="$(grep '^ARG SAGEATTN_REF=' Dockerfile | cut -d= -f2)"
+          pytorch_image="$(grep '^ARG PYTORCH_IMAGE=' Dockerfile | cut -d= -f2)"
           torch="$(grep '^torch==' pytorch-constraints.txt | cut -d= -f3 | cut -d+ -f1)"
           cuda="$(grep -oE 'cuda[0-9]+\.[0-9]+' <<< "${pytorch_image}" | head -n1 | tr -d 'cuda.')"
           sage_version="${sage_ref#v}"
@@ -74,7 +74,7 @@ jobs:
 
       - name: Build the wheel image
         if: steps.existing.outputs.exists == 'false'
-        run: docker build --progress=plain --file Dockerfile.wheel --tag wheel-builder .
+        run: docker build --progress=plain --target wheel-builder --tag wheel-builder .
 
       - name: Extract and checksum the wheel
         id: extract
@@ -107,7 +107,7 @@ jobs:
             echo "- Torch: \`${TORCH}\` (\`${PYTORCH_IMAGE}\`)"
             echo "- CUDA toolkit: \`${CUDA}\`"
             echo ""
-            echo "Install it hash-pinned; see \`sageattention-requirements.txt\`:"
+            echo "SHA-256 checksums:"
             echo '```'
             cat "${WHEEL}.sha256"
             echo '```'

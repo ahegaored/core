@@ -43,6 +43,7 @@ comfyui_launch_args=(
     --user-directory "${user_dir}"
     --database-url "sqlite:///${user_dir}/comfyui.db"
     --disable-auto-launch
+    --use-sage-attention
     --enable-manager
 )
 
@@ -50,6 +51,8 @@ source "${startup_functions_file}"
 
 prepare_workspace
 ensure_models
+prepare_model_cache
+reserve_excess_vram
 cd "${app_dir}"
 
 log "Starting ComfyUI (Pod mode) - open the RunPod proxy URL to access the UI."

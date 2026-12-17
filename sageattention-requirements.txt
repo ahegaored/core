@@ -1,2 +1,0 @@
-sageattention @ https://github.com/ahegaored/core/releases/download/sageattention-2.2.0-torch2.11.0-cu128/sageattention-2.2.0-cp312-cp312-linux_x86_64.whl \
-    --hash=sha256:c121d8a28d4dd86dea7bb5790c2de5c6875c8cf34b7a6a6b7bb0300835d977b9

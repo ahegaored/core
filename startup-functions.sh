@@ -194,3 +194,30 @@ launch_comfyui() {
     log "ERROR: ComfyUI exited before its readiness endpoint became available."
     wait "${comfyui_pid}"
 }
+
+prepare_model_cache() {
+    [[ -n "${RUNPOD_POD_ID:-}" ]] || return 0
+    local config
+    config=/opt/comfy-models.yaml
+    if python /opt/model-cache.startup.py "${model_manifest}" "${model_root}" "${config}"; then
+        if [[ -s "${config}" ]]; then
+            comfyui_launch_args+=(--extra-model-paths-config "${config}")
+        fi
+    else
+        model_log "Local caching unavailable; using the workspace."
+    fi
+}
+
+reserve_excess_vram() {
+    # This process hosts all three workflows. Keep the mixed workload budget
+    # on larger devices and leave the normal system allowance on smaller cards.
+    local total_mib
+    total_mib="$(nvidia-smi --query-gpu=memory.total --format=csv,noheader,nounits 2>/dev/null)" || return 0
+    [[ "${total_mib}" =~ ^[0-9]+$ ]] || return 0
+    if (( total_mib > 32768 )); then
+        local reserve_gib
+        reserve_gib="$(awk -v mib="${total_mib}" 'BEGIN {printf "%.3f", (mib - 32768 + 400) / 1024}')"
+        comfyui_launch_args+=(--reserve-vram "${reserve_gib}")
+        log "Mixed workload budget 32 GiB; reserving ${reserve_gib} GiB including system allowance."
+    fi
+}

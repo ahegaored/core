@@ -1476,12 +1476,12 @@
             },
             "widgets_values": [
               "simple",
-              8,
+              4,
               1
             ],
             "widgets_values_named": {
               "scheduler": "simple",
-              "steps": 8,
+              "steps": 4,
               "denoise": 1
             }
           },

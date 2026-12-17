@@ -293,7 +293,9 @@
                 "localized_name": "VAE",
                 "name": "VAE",
                 "type": "VAE",
-                "links": []
+                "links": [
+                  16
+                ]
               }
             ],
             "properties": {
@@ -335,7 +337,9 @@
                 "localized_name": "CONDITIONING",
                 "name": "CONDITIONING",
                 "type": "CONDITIONING",
-                "links": []
+                "links": [
+                  13
+                ]
               }
             ],
             "properties": {
@@ -380,7 +384,10 @@
                 "localized_name": "CONDITIONING",
                 "name": "CONDITIONING",
                 "type": "CONDITIONING",
-                "links": []
+                "links": [
+                  10,
+                  12
+                ]
               }
             ],
             "properties": {
@@ -434,7 +441,9 @@
                 "localized_name": "LATENT",
                 "name": "LATENT",
                 "type": "LATENT",
-                "links": []
+                "links": [
+                  14
+                ]
               }
             ],
             "properties": {
@@ -486,7 +495,9 @@
                 "localized_name": "IMAGE",
                 "name": "IMAGE",
                 "type": "IMAGE",
-                "links": []
+                "links": [
+                  24
+                ]
               }
             ],
             "properties": {
@@ -547,7 +558,9 @@
                 "localized_name": "LATENT",
                 "name": "LATENT",
                 "type": "LATENT",
-                "links": []
+                "links": [
+                  15
+                ]
               }
             ],
             "properties": {

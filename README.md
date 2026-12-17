@@ -4,7 +4,7 @@
 
 [![Image build](https://img.shields.io/github/actions/workflow/status/ahegaored/core/publish.yaml?branch=main&label=publish&logo=githubactions&logoColor=white)](https://github.com/ahegaored/core/actions/workflows/publish.yaml)
 [![Docker platform: linux/amd64](https://img.shields.io/badge/Docker-linux%2Famd64-2496ED?logo=docker&logoColor=white)](#run-ahegaoredcore-locally)
-[![CUDA runtime: 12.8](https://img.shields.io/badge/CUDA-12.8-76B900?logo=nvidia&logoColor=white)](Dockerfile)
+[![CUDA runtime: 13.0](https://img.shields.io/badge/CUDA-13.0-76B900?logo=nvidia&logoColor=white)](Dockerfile)
 [![ComfyUI: 3 workflows](https://img.shields.io/badge/ComfyUI-3_workflows-AC4776)](#workflows)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 
@@ -76,6 +76,10 @@ docker rm -f comfyui
 1. Create a [custom Pod template](https://docs.runpod.io/pods/templates/create-custom-template) with `ghcr.io/ahegaored/core:latest`.
 2. Mount persistent storage at `/workspace`, sized per the table above, and set the `HF_TOKEN` and `CA_TOKEN` environment variables using RunPod secrets.
 3. Expose HTTP port `8188` and deploy the Pod. Once ComfyUI starts, open **Connect** and select port `8188`.
+
+RunPod warms the model cache in the background. When the container disk is separate from the workspace and has room for the weights plus 10 GiB of headroom, startup copies the models there and checks their hashes before use. Otherwise it reads the files to warm the operating system cache. The first pass reads about 65 GB. Logs report throughput per file. The workspace remains the persistent copy.
+
+The CUDA 13.0 image builds SageAttention against its own PyTorch version. Use a driver compatible with CUDA 13.0. ComfyUI retains automatic memory management so image workflows target 16 GB cards and video or mixed workloads target 32 GB cards. On a single larger GPU the launcher reserves excess VRAM above 32 GiB through ComfyUI when NVIDIA reports its capacity. ComfyUI uses the reservation for memory planning. Actual allocations can still exceed the target.
 
 ---
 
