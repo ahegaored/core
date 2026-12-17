@@ -79,7 +79,7 @@ docker rm -f comfyui
 
 RunPod warms the model cache in the background. When the container disk is separate from the workspace and has room for the weights plus 10 GiB of headroom, startup copies the models there and checks their hashes before use. Otherwise it reads the files to warm the operating system cache. The first pass reads about 65 GB. Logs report throughput per file. The workspace remains the persistent copy.
 
-The CUDA 13.0 image builds SageAttention against its own PyTorch version. Use a driver compatible with CUDA 13.0. ComfyUI retains automatic memory management so image workflows target 16 GB cards and video or mixed workloads target 32 GB cards. On a single larger GPU the launcher reserves excess VRAM above 32 GiB through ComfyUI when NVIDIA reports its capacity. ComfyUI uses the reservation for memory planning. Actual allocations can still exceed the target.
+The Build Wheel workflow compiles SageAttention separately with PyTorch 2.11 and CUDA 13.0. The image build verifies the released wheel against the SHA-256 digest in `sageattention-requirements.txt` before installing it. Use a driver compatible with CUDA 13.0. ComfyUI retains automatic memory management so image workflows target 16 GB cards and video or mixed workloads target 32 GB cards. On a single larger GPU the launcher reserves excess VRAM above 32 GiB through ComfyUI when NVIDIA reports its capacity. ComfyUI uses the reservation for memory planning. Actual allocations can still exceed the target.
 
 ---
 

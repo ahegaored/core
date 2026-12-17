@@ -88,6 +88,27 @@ jobs:
           fi
           echo "Validated ${entries} model manifest entries."
 
+      - name: Verify the pinned SageAttention wheel is published
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          url="$(grep -oE 'https://[^[:space:]\\]+' sageattention-requirements.txt | head -n1)"
+          if [[ -z "${url}" ]]; then
+            echo "::error::sageattention-requirements.txt contains no wheel URL."
+            exit 1
+          fi
+          tag="$(sed -E 's#^.*/releases/download/([^/]+)/.*$#\1#' <<< "${url}")"
+          asset="$(basename "${url}")"
+          pinned="$(grep -oE 'sha256:[0-9a-f]{64}' sageattention-requirements.txt | head -n1)"
+          published="$(gh api "repos/${GITHUB_REPOSITORY}/releases/tags/${tag}" \
+            --jq ".assets[] | select(.name == \"${asset}\") | .digest" 2>/dev/null || true)"
+          if [[ "${published}" != "${pinned}" ]]; then
+            echo "::error::The pinned SageAttention wheel is not published: ${url}"
+            echo "::error::Pinned ${pinned:-<no hash>}, published ${published:-<no asset>}."
+            echo "::error::Run the Build Wheel workflow first, then pin its hash in sageattention-requirements.txt."
+            exit 1
+          fi
+
       - name: Free disk space for CUDA
         run: |
           sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc
@@ -106,6 +127,7 @@ jobs:
         with:
           context: .
           platforms: linux/amd64
+          secrets: github_token=${{ secrets.GITHUB_TOKEN }}
           push: true
           tags: |
             ghcr.io/${{ github.repository }}:${{ needs.release.outputs.version }}
