@@ -248,7 +248,6 @@ base64 -d "${sources_b64}" > "${sources_tmp}" 2>/dev/null || {
     exit 1
 }
 
-model_log "Provisioning missing models with ${download_concurrency} parallel jobs."
 df -h "${model_root}" 2>/dev/null || true
 
 download_rels=()
@@ -262,6 +261,16 @@ while IFS='|' read -r relative_path source_url source_type; do
 done < "${sources_tmp}"
 rm -f -- "${sources_tmp}"
 
+# Each replacement needs space for both versions until its checksum passes.
+for index in "${!download_rels[@]}"; do
+    relative_path="${download_rels[${index}]}"
+    if [[ -f "${model_root}/${relative_path}" ]]; then
+        download_file "${relative_path}" "${download_urls[${index}]}" "${download_types[${index}]}"
+        unset 'download_rels[index]'
+    fi
+done
+
+model_log "Provisioning missing models with ${download_concurrency} parallel jobs."
 download_pids=()
 download_paths=()
 scheduler_dir="$(mktemp -d)"

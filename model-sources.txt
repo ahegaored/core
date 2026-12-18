@@ -6,9 +6,8 @@ loras/ahegao_red_t2i_lora_4.safetensors|https://civitai.red/api/download/models/
 loras/ahegao_red_i2i_lora_1.safetensors|https://huggingface.co/conradlocke/krea2-identity-edit/resolve/main/krea2_identity_edit_v1_2.safetensors|provider_1
 text_encoders/ahegao_red_t2i_text_encoder.safetensors|https://huggingface.co/ahmed22xa/Huihui-Qwen3-VL-4B-Instruct-abliterated-comfy/resolve/main/Huihui-Qwen3-VL-4B-Instruct-abliterated-fp8_scaled.safetensors|provider_1
 vae/ahegao_red_t2i_vae.safetensors|https://huggingface.co/Comfy-Org/Krea-2/resolve/main/vae/qwen_image_vae.safetensors|provider_1
-diffusion_models/ahegao_red_i2v_unet.safetensors|https://huggingface.co/WarmBloodAban/Minimax-h3_Singularity/resolve/main/Minimax-h3_Singularity_ref2va_Pruned_v1.3_int8.safetensors|provider_1
-text_encoders/ahegao_red_i2v_text_encoder.safetensors|https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors|provider_1
-vae/ahegao_red_i2v_vae.safetensors|https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_video_vae_int8_convrot.safetensors|provider_1
+diffusion_models/ahegao_red_i2v_unet.safetensors|https://huggingface.co/TenStrip/10Eros-Max/resolve/e2411fbe43e7a4629e271aba9aad68fe3a5c0137/10Eros_Max_8stepTurbo_v1.0_hybrid-int8_HQ.safetensors|provider_1
+text_encoders/ahegao_red_i2v_text_encoder.safetensors|https://huggingface.co/LokkenJP/TenEros_Max_optimized_learned/resolve/fc341b1cf713348e3421a32dd1ad369b8332a5d6/text_encoder/Older_native/qwen3vl_32b_minimax_h3_native_w4g128_w6protected_15.35gb.safetensors|provider_1
+vae/ahegao_red_i2v_vae.safetensors|https://huggingface.co/Kijai/MiniMax-H3-experimental/resolve/43680538b2fc75274b1852b41b1e9cc7956b5dfb/minimax_h3_mt_video_vae_int8_convrot.safetensors|provider_1
 vae/ahegao_red_i2v_audio_vae.safetensors|https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_audio_vae_fp32.safetensors|provider_1
-loras/ahegao_red_i2v_lora_1.safetensors|https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/loras/minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors|provider_1
-loras/ahegao_red_i2v_lora_2.safetensors|https://civitai.red/api/download/models/3266628?fileId=3150341|provider_2
+latent_upscale_models/ahegao_red_i2v_upscaler.safetensors|https://huggingface.co/LBH-123-AI/Minimax_h3_latent_Upscaler/resolve/ac1ced10fad08fc720546129b2470cbc1d9979dc/minimax_h3_latent_upscaler_2d_conv_v1/minimax_h3_latent_upscaler_2d_conv_v1_fp16.safetensors|provider_1
