@@ -7,7 +7,6 @@
 [![CUDA runtime: 13.0](https://img.shields.io/badge/CUDA-13.0-76B900?logo=nvidia&logoColor=white)](Dockerfile)
 [![ComfyUI: 3 workflows](https://img.shields.io/badge/ComfyUI-3_workflows-AC4776)](#workflows)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
-[![Support me on Ko-fi](https://img.shields.io/badge/Support_me_on_Ko--fi-72a4f2?logo=kofi&logoColor=white)](https://ko-fi.com/T4X62CQGYW)
 
 The ComfyUI-based backend for creating studio-grade adult content.
 
@@ -79,6 +78,10 @@ docker rm -f comfyui
 3. Expose HTTP port `8188` and deploy the Pod. Once ComfyUI starts, open **Connect** and select port `8188`.
 
 ---
+
+## Support
+
+<a href="https://ko-fi.com/T4X62CQGYW"><img src="https://img.shields.io/badge/Support_me_on_Ko--fi-72a4f2?logo=kofi&amp;logoColor=white" width="360" alt="Support me on Ko-fi"></a>
 
 ## Disclaimer
 
