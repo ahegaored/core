@@ -1,3 +1,4 @@
+from collections import deque
 import hashlib
 import logging
 import os
@@ -7,6 +8,7 @@ import tempfile
 import threading
 import time
 from concurrent.futures import Future, ThreadPoolExecutor, wait
+from contextlib import closing
 
 from comfy.container_memory import MODELS, RAM_RESERVE, available_ram
 
@@ -15,10 +17,57 @@ WORKSPACE = Path('/workspace/models')
 LOCAL = Path('/opt')
 DISK_RESERVE = 10 << 30
 _pending = {}
-_idle = ThreadPoolExecutor(max_workers=1, thread_name_prefix='model-prefetch')
+_idle = ThreadPoolExecutor(max_workers=3, thread_name_prefix='model-prefetch')
 _urgent = {}
 _prefetching = set()
-_pool = ThreadPoolExecutor(max_workers=2, thread_name_prefix='model-cache')
+_pool = ThreadPoolExecutor(max_workers=4, thread_name_prefix='model-cache')
+
+
+CHUNK = 4 << 20
+_reads = ThreadPoolExecutor(max_workers=8, thread_name_prefix='model-read')
+
+
+def read_range(fd, length, offset):
+    data = os.pread(fd, length, offset)
+    while len(data) < length:
+        part = os.pread(fd, length - len(data), offset + len(data))
+        if not part:
+            raise OSError('unexpected end of model file')
+        data += part
+    return data
+
+
+def chunks(reader, size, depth):
+    if depth == 1:
+        yield from iter(lambda: reader.read(CHUNK), b'')
+        return
+    # Keep only a small window in flight. Hash and write in original file order.
+    pending = deque()
+    try:
+        for offset in range(0, size, CHUNK):
+            length = min(CHUNK, size - offset)
+            pending.append(_reads.submit(read_range, reader.fileno(), length, offset))
+            if len(pending) == depth:
+                yield pending.popleft().result()
+        while pending:
+            yield pending.popleft().result()
+    finally:
+        # Never close a descriptor while a queued pread can still use it.
+        wait(pending)
+
+
+def priority(entry):
+    source, _, size, _ = entry
+    folder = source.parent.name
+    if source.name.endswith('_audio_vae.safetensors'):
+        return (0, 0)
+    if folder == 'text_encoders':
+        return (1, -size)
+    if folder == 'vae':
+        return (2, size)
+    if folder == 'diffusion_models':
+        return (3, -size)
+    return (4, -size)
 
 
 def copy_verified(source, target, size, digest, background=False):
@@ -34,14 +83,19 @@ def copy_verified(source, target, size, digest, background=False):
         with tempfile.TemporaryDirectory(dir=target.parent) as staging:
             tmp = Path(staging) / source.name
             with source.open('rb') as reader, tmp.open('wb') as writer:
-                for chunk in iter(lambda: reader.read(4 << 20), b''):
-                    # Yield the background reader to active model loads.
-                    if background:
-                        urgent = _urgent
-                        if source not in urgent and any(not task.done() for task in urgent.values()):
-                            wait(urgent.values())
-                    checksum.update(chunk)
-                    writer.write(chunk)
+                if os.fstat(reader.fileno()).st_size != size:
+                    raise ValueError(f'Model size changed for {source.name}')
+                depth = 4 if size >= (256 << 20) else 1
+                with closing(chunks(reader, size, depth)) as blocks:
+                    for chunk in blocks:
+                        # Recheck on workflow switches so idle readers cannot wait on each other.
+                        while background:
+                            urgent = _urgent
+                            if source in urgent or all(task.done() for task in urgent.values()):
+                                break
+                            wait(urgent.values(), timeout=0.1)
+                        checksum.update(chunk)
+                        writer.write(chunk)
             if tmp.stat().st_size != size or checksum.hexdigest() != digest:
                 raise ValueError(f'Model verification failed for {source.name}')
             tmp.replace(target)
@@ -65,7 +119,7 @@ def prepare(models, background=False):
         if LOCAL.stat().st_dev == WORKSPACE.stat().st_dev:
             return
         entries = [(WORKSPACE / name, size, digest) for name, size, digest in models]
-        # A cancelled prompt may leave copies draining in the two reader threads.
+        # A cancelled prompt may leave copies draining in the reader threads.
         reserved = sum(size for future, size in _pending.values() if not future.done())
         free = shutil.disk_usage(LOCAL).free - DISK_RESERVE - reserved
         # On smaller disks leave space for whichever workflow is actually requested.
@@ -83,8 +137,7 @@ def prepare(models, background=False):
                 if background or source not in _prefetching or not future.cancel():
                     continue
                 # Promote queued prefetches without reserving the same bytes twice.
-                _prefetching.discard(source)
-                _pending[source] = (_pool.submit(copy_verified, source, target, size, digest), size)
+                selected.append((source, target, size, digest))
                 continue
             if target.is_file() and target.stat().st_size == size:
                 ready = Future()
@@ -97,10 +150,9 @@ def prepare(models, background=False):
                 _pending.pop(source, None)
                 logging.info('[models] Insufficient local space or RAM, using workspace for %s', source.name)
 
-        # Start the encoder and VAEs early so encoding can overlap the diffusion model copy.
-        order = {'text_encoders': 0, 'vae': 1, 'diffusion_models': 2}
+        # New and promoted transfers must follow the same scheduling order.
         pool = _idle if background else _pool
-        for entry in sorted(selected, key=lambda e: order.get(e[0].parent.name, 3)):
+        for entry in sorted(selected, key=priority):
             source, _, size, _ = entry
             if background:
                 _prefetching.add(source)
