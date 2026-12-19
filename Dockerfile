@@ -130,7 +130,7 @@ RUN --mount=type=bind,source=model-sources.txt,target=/tmp/model-sources.txt \
     base64 -w 0 /tmp/model-sources.txt > /opt/sources.b64
 COPY download-models.sh /usr/local/bin/download-models
 COPY start-comfyui.sh /usr/local/bin/start-comfyui
-COPY model-cache.startup.py /opt/model-cache.startup.py
+COPY model-cache.runtime.py /opt/ComfyUI/comfy/model_cache.py
 COPY startup-functions.sh /usr/local/bin/startup-functions.sh
 
 COPY workflows/text-to-image.workflow.json /opt/workflows/Text_to_Image.json

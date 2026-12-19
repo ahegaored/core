@@ -52,7 +52,6 @@ source "${startup_functions_file}"
 
 prepare_workspace
 ensure_models
-prepare_model_cache
 reserve_excess_vram
 cd "${app_dir}"
 

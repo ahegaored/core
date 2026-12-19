@@ -195,19 +195,6 @@ launch_comfyui() {
     wait "${comfyui_pid}"
 }
 
-prepare_model_cache() {
-    [[ -n "${RUNPOD_POD_ID:-}" ]] || return 0
-    local config
-    config=/opt/comfy-models.yaml
-    if PYTHONPATH="${app_dir}${PYTHONPATH:+:${PYTHONPATH}}" python /opt/model-cache.startup.py "${model_manifest}" "${model_root}" "${config}"; then
-        if [[ -s "${config}" ]]; then
-            comfyui_launch_args+=(--extra-model-paths-config "${config}")
-        fi
-    else
-        model_log "Local caching unavailable; using the workspace."
-    fi
-}
-
 reserve_excess_vram() {
     local total_mib
     total_mib="$(nvidia-smi --query-gpu=memory.total --format=csv,noheader,nounits 2>/dev/null)" || return 0
