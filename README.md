@@ -79,10 +79,6 @@ docker rm -f comfyui
 
 ---
 
-## Support
-
-<a href="https://ko-fi.com/T4X62CQGYW"><img src="https://img.shields.io/badge/Support_me_on_Ko--fi-72a4f2?logo=kofi&amp;logoColor=white" width="360" alt="Support me on Ko-fi"></a>
-
 ## Disclaimer
 
 You are solely responsible for how you use the software and for everything you create, store, or distribute with it. Use it only in compliance with all applicable laws. Do not use it to create sexual content depicting minors, real or fictional, or intimate content of a real person without their consent. You must be of legal age in your jurisdiction to use the software.
