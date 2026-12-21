@@ -8,6 +8,9 @@
 [![ComfyUI: 3 workflows](https://img.shields.io/badge/ComfyUI-3_workflows-AC4776)](#workflows)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 
+> [!WARNING]
+> **Adults only (18+).** This software can generate sexually explicit content. You must be at least 18 and of legal age in your jurisdiction to use it. See the [disclaimer](#disclaimer).
+
 The ComfyUI-based backend for creating studio-grade adult content.
 
 ## Workflows
@@ -81,7 +84,7 @@ docker rm -f comfyui
 
 ## Disclaimer
 
-You are solely responsible for how you use the software and for everything you create, store, or distribute with it. Use it only in compliance with all applicable laws. Do not use it to create sexual content depicting minors, real or fictional, or intimate content of a real person without their consent. You must be of legal age in your jurisdiction to use the software.
+You are solely responsible for how you use the software and for everything you create, store, or distribute with it. Use it only in compliance with all applicable laws. Do not use it to create sexual content depicting minors, real or fictional, or intimate content of a real person without their consent. You must be at least 18 and of legal age in your jurisdiction to use the software.
 
 ## License
 
