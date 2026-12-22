@@ -13,6 +13,12 @@
 
 The ComfyUI-based backend for creating studio-grade adult content.
 
+## SageAttention builds
+
+The image release calls the separate Build Wheel workflow. It compiles SageAttention only when the release for that SageAttention, PyTorch and CUDA combination is missing. The first image release records the wheel SHA-256 in `sageattention-requirements.txt`. Later releases verify that pin before publishing. The runtime Dockerfile downloads and verifies the wheel without compiling CUDA code.
+
+When upgrading, update both PyTorch base images, the constraints and the wheel URL together. Remove the old hash only for a new wheel URL. For a local image build, use the pinned release commit and pass a GitHub token with read access through `--secret id=github_token,env=GH_TOKEN`. The `comfy-runtime` target can be tested before the wheel is published.
+
 ## Workflows
 
 Core comes with three workflows.

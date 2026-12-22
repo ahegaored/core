@@ -1,0 +1,10 @@
+certifi>=2026.10.18
+dnspython>=2.9.2
+filelock>=4.3.0
+fsspec>=2026.6.0
+Pillow>=13.0.0
+Pygments>=2.20.0
+requests>=2.33.0
+setuptools>=84.1.0
+urllib3>=2.8.0
+uv>=0.13.4

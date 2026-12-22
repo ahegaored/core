@@ -1,19 +1,14 @@
 name: Build Wheel
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - "Dockerfile.wheel"
-      - "pytorch-constraints.txt"
-      - ".github/workflows/wheels.yaml"
+  workflow_call:
   workflow_dispatch:
 
 permissions:
   contents: write
 
 concurrency:
-  group: wheels-${{ github.ref }}
+  group: sageattention-wheels
   cancel-in-progress: false
 
 jobs:
@@ -33,7 +28,11 @@ jobs:
           torch="$(grep '^torch==' pytorch-constraints.txt | cut -d= -f3 | cut -d+ -f1)"
           cuda="$(grep -oE 'cuda[0-9]+\.[0-9]+' <<< "${pytorch_image}" | head -n1 | tr -d 'cuda.')"
           sage_version="${sage_ref#v}"
-          echo "tag=sageattention-${sage_version}-torch${torch}-cu${cuda}" >> "${GITHUB_OUTPUT}"
+          tag="sageattention-${sage_version}-torch${torch}-cu${cuda}"
+          [[ "${pytorch_image}" == *":${torch}-cuda"* ]]
+          grep -qFx "ARG PYTORCH_IMAGE=${pytorch_image%-devel}-runtime" Dockerfile
+          grep -qF "/releases/download/${tag}/" sageattention-requirements.txt
+          echo "tag=${tag}" >> "${GITHUB_OUTPUT}"
           {
             echo "sage_ref=${sage_ref}"
             echo "pytorch_image=${pytorch_image}"
@@ -47,12 +46,14 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ steps.meta.outputs.tag }}
         run: |
-          if gh release view "${TAG}" > /dev/null 2>&1; then
-            echo "exists=true" >> "${GITHUB_OUTPUT}"
-            echo "Release ${TAG} already exists; delete it to force a rebuild."
-          else
-            echo "exists=false" >> "${GITHUB_OUTPUT}"
-          fi
+          status="$(curl -sS -o /dev/null -w '%{http_code}' \
+            -H "Authorization: Bearer ${GH_TOKEN}" \
+            "${GITHUB_API_URL}/repos/${GITHUB_REPOSITORY}/releases/tags/${TAG}")"
+          case "${status}" in
+            200) echo "exists=true" >> "${GITHUB_OUTPUT}" ;;
+            404) echo "exists=false" >> "${GITHUB_OUTPUT}" ;;
+            *) echo "::error::Wheel release lookup failed (HTTP ${status})"; exit 1 ;;
+          esac
 
       - name: Reclaim runner disk before pulling the image
         if: steps.existing.outputs.exists == 'false'
@@ -113,6 +114,7 @@ jobs:
             echo '```'
           } > release-notes.md
           gh release create "${TAG}" \
+            --latest=false \
             --target "${GITHUB_SHA}" \
             --title "${TAG}" \
             --notes-file release-notes.md \
